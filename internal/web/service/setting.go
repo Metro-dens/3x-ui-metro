@@ -227,6 +227,17 @@ var defaultValueMap = map[string]string{
 
 	externalTrafficInformIntervalKey: "5",
 
+	"publicQuotaApiEnable":            "true",
+	"clientWebhookEnable":             "false",
+	"clientWebhookURI":                "",
+	"clientWebhookSecret":             "",
+	"clientWebhookExpiryWarnHours":    "72,24",
+	"clientWebhookTrafficWarnPercent": "80",
+	"trialAutoPurgeEnable":            "false",
+	"trialAutoPurgeGroup":             "trial",
+	"trialAutoPurgeGraceMinutes":      "30",
+	"mvConfigSeed":                    "MetroDens::MetroVPN::SealedConfig::2026",
+
 	"restartXrayOnClientDisable": "true",
 
 	restartOnDepletedKey: "",
@@ -405,6 +416,7 @@ func (s *SettingService) GetAllSettingView() (*entity.AllSettingView, error) {
 	view.HasDiscordBotToken = secretConfigured(allSetting.DiscordBotToken)
 	view.HasWechatWebhookURL = secretConfigured(allSetting.WechatWebhookURL)
 	view.HasWechatToken = secretConfigured(allSetting.WechatToken)
+	view.HasClientWebhookSecret = secretConfigured(allSetting.ClientWebhookSecret)
 	var apiTokenCount int64
 	if err := database.GetDB().Model(model.ApiToken{}).Where("enabled = ?", true).Count(&apiTokenCount).Error; err == nil {
 		view.HasApiToken = apiTokenCount > 0
@@ -416,6 +428,7 @@ func (s *SettingService) GetAllSettingView() (*entity.AllSettingView, error) {
 	view.DiscordBotToken = ""
 	view.WechatWebhookURL = ""
 	view.WechatToken = ""
+	view.ClientWebhookSecret = ""
 	return view, nil
 }
 
@@ -1767,12 +1780,13 @@ func (s *SettingService) SetNodeDownThreshold(value int) error {
 // flag, a blank submitted secret means "unchanged" (the field is always served
 // blank to the browser) and the stored value is preserved.
 type SecretClears struct {
-	TgBotToken       bool
-	LdapPassword     bool
-	SmtpPassword     bool
-	DiscordBotToken  bool
-	WechatWebhookURL bool
-	WechatToken      bool
+	TgBotToken          bool
+	LdapPassword        bool
+	SmtpPassword        bool
+	DiscordBotToken     bool
+	WechatWebhookURL    bool
+	WechatToken         bool
+	ClientWebhookSecret bool
 }
 
 func (s *SettingService) UpdateAllSetting(allSetting *entity.AllSetting, clears SecretClears) error {
@@ -1984,6 +1998,13 @@ func (s *SettingService) preserveRedactedSecrets(allSetting *entity.AllSetting, 
 			return err
 		}
 		allSetting.WechatToken = value
+	}
+	if !clears.ClientWebhookSecret && strings.TrimSpace(allSetting.ClientWebhookSecret) == "" {
+		value, err := s.GetClientWebhookSecret()
+		if err != nil {
+			return err
+		}
+		allSetting.ClientWebhookSecret = value
 	}
 	return nil
 }
@@ -2197,13 +2218,14 @@ func (s *SettingService) GetDefaultSettings(host string) (any, error) {
 }
 
 var factoryDefaultSecretKeys = map[string]bool{
-	"tgBotToken":       true,
-	"twoFactorToken":   true,
-	"ldapPassword":     true,
-	"smtpPassword":     true,
-	"discordBotToken":  true,
-	"wechatWebhookURL": true,
-	"wechatToken":      true,
+	"tgBotToken":          true,
+	"twoFactorToken":      true,
+	"ldapPassword":        true,
+	"smtpPassword":        true,
+	"discordBotToken":     true,
+	"wechatWebhookURL":    true,
+	"wechatToken":         true,
+	"clientWebhookSecret": true,
 }
 
 /*

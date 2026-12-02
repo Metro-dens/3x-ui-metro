@@ -249,6 +249,14 @@ export const sections: readonly Section[] = [
         response: '{\n  "success": true,\n  "obj": "csrf-token-string"\n}',
       },
       {
+        method: 'GET',
+        path: '/api/quota',
+        summary:
+          'Public, rate-limited per-UUID quota lookup for MetroVPN clients (served on both panel and subscription servers when publicQuotaApiEnable is true).',
+        params: [{ name: 'uuid', in: 'query', type: 'string', desc: 'Client UUID.' }],
+        responseSchema: 'PublicQuotaResponse',
+      },
+      {
         method: 'POST',
         path: '/getTwoFactorEnable',
         summary:
@@ -1309,6 +1317,22 @@ export const sections: readonly Section[] = [
           '{\n  "success": true,\n  "obj": [\n    {\n      "client": { "id": 1, "email": "alice@example.com", ... },\n      "inboundIds": [3, 5],\n      "externalLinks": [],\n      "usedTraffic": 1048576\n    }\n  ]\n}',
       },
       {
+        method: 'GET',
+        path: '/panel/api/clients/get/externalId/:externalId',
+        summary:
+          'Fetch clients by external identifier (for example a WhatsApp phone number or CRM ID stored in client.externalId).',
+        params: [
+          {
+            name: 'externalId',
+            in: 'path',
+            type: 'string',
+            desc: 'External user identifier (e.g. wa:94771234567).',
+          },
+        ],
+        response:
+          '{\n  "success": true,\n  "obj": [\n    {\n      "client": { "id": 1, "email": "alice@example.com", "externalId": "wa:94771234567", ... },\n      "inboundIds": [3, 5],\n      "externalLinks": [],\n      "usedTraffic": 1048576\n    }\n  ]\n}',
+      },
+      {
         method: 'POST',
         path: '/panel/api/clients/add',
         summary:
@@ -2048,6 +2072,92 @@ export const sections: readonly Section[] = [
         response:
           '{\n  "success": true,\n  "obj": [\n    "vless://uuid@host:443?...#user1"\n  ]\n}',
       },
+      {
+        method: 'POST',
+        path: '/panel/api/clients/extend/:email',
+        summary:
+          'Atomically renew or extend an existing client (add days/seconds, add or replace data quota, optionally reset traffic counters, and re-enable) with zero-downtime hot reload.',
+        params: [
+          { name: 'email', in: 'path', type: 'string', desc: 'Client email (unique identifier).' },
+          {
+            name: 'addDays',
+            in: 'body (json)',
+            type: 'integer',
+            optional: true,
+            desc: 'Days to add to expiry.',
+          },
+          {
+            name: 'addSeconds',
+            in: 'body (json)',
+            type: 'integer',
+            optional: true,
+            desc: 'Seconds to add to expiry.',
+          },
+          {
+            name: 'addGB',
+            in: 'body (json)',
+            type: 'number',
+            optional: true,
+            desc: 'Data quota in GiB.',
+          },
+          {
+            name: 'addBytes',
+            in: 'body (json)',
+            type: 'integer',
+            optional: true,
+            desc: 'Data quota in bytes.',
+          },
+          {
+            name: 'resetTraffic',
+            in: 'body (json)',
+            type: 'boolean',
+            optional: true,
+            desc: 'Reset traffic counters and replace total quota when addGB/addBytes > 0.',
+          },
+          {
+            name: 'enable',
+            in: 'body (json)',
+            type: 'boolean',
+            optional: true,
+            desc: 'Enable client (defaults to true).',
+          },
+          {
+            name: 'fromNowIfExpired',
+            in: 'body (json)',
+            type: 'boolean',
+            optional: true,
+            desc: 'Extend from current time if already expired (defaults to true).',
+          },
+        ],
+        responseSchema: 'ClientExtendResult',
+      },
+      {
+        method: 'GET',
+        path: '/panel/api/clients/mvConfig/:email',
+        summary:
+          'Export a MetroVPN .mv (MV1 AES-256-GCM) sealed config container and vcn-enabled URI for a client, embedding live quota metadata.',
+        params: [
+          { name: 'email', in: 'path', type: 'string', desc: 'Client email (unique identifier).' },
+          { name: 'inboundId', in: 'query', type: 'integer', desc: 'Optional inbound ID filter.' },
+          { name: 'host', in: 'query', type: 'string', desc: 'Optional public host override.' },
+          { name: 'port', in: 'query', type: 'integer', desc: 'Optional public port override.' },
+          { name: 'sni', in: 'query', type: 'string', desc: 'Optional TLS SNI override.' },
+          {
+            name: 'vcn',
+            in: 'query',
+            type: 'string',
+            desc: 'Optional verifyPeerCertByName override.',
+          },
+          { name: 'remark', in: 'query', type: 'string', desc: 'Optional profile name / remark.' },
+          {
+            name: 'note',
+            in: 'query',
+            type: 'string',
+            desc: 'Optional note embedded in .mv payload.',
+          },
+        ],
+        responseSchema: 'MvConfigExport',
+      },
     ],
   },
 
@@ -2491,6 +2601,21 @@ export const sections: readonly Section[] = [
         path: '/panel/api/setting/testWechat',
         summary:
           'Send a text test notification using the saved WeChat destination. Supports WeCom group robots and compatible personal WeChat webhook gateways. Requires WeChat notifications to be enabled.',
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/setting/testClientWebhook',
+        summary:
+          'Send an HMAC-SHA256 signed test webhook event to the configured (or overridden) client lifecycle webhook URI.',
+        params: [
+          { name: 'uri', in: 'body (json)', type: 'string', desc: 'Optional URI override.' },
+          {
+            name: 'secret',
+            in: 'body (json)',
+            type: 'string',
+            desc: 'Optional HMAC secret override.',
+          },
+        ],
       },
       {
         method: 'GET',

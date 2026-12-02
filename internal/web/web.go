@@ -266,6 +266,9 @@ func (s *Server) initRouter() (*gin.Engine, error) {
 	g.GET("/icons/:name", controller.ServePWAIcon)
 
 	s.index = controller.NewIndexController(g)
+	if basePath != "/" {
+		engine.GET("/api/quota", s.index.PublicQuota)
+	}
 	s.panel = controller.NewXUIController(g)
 	s.api = controller.NewAPIController(g, engine)
 
@@ -384,6 +387,8 @@ func (s *Server) startTask(restartXray bool, loc *time.Location) {
 	_, _ = s.cron.AddJob(cadenceXrayLogPrune, job.NewPruneXrayLogsJob())
 	_, _ = s.cron.AddJob("@hourly", job.NewWarpIpJob())
 	_, _ = s.cron.AddJob(cadenceRealityWatch, job.NewRealityWatchJob())
+	_, _ = s.cron.AddJob("@every 2m", job.NewCheckClientWebhookJob())
+	_, _ = s.cron.AddJob("@every 5m", job.NewCheckTrialAutoPurgeJob())
 
 	// Inbound traffic reset jobs
 	// Run every hour

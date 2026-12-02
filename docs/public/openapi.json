@@ -28,6 +28,23 @@
     "schemas": {
       "AllSetting": {
         "properties": {
+          "clientWebhookEnable": {
+            "type": "boolean"
+          },
+          "clientWebhookExpiryWarnHours": {
+            "type": "string"
+          },
+          "clientWebhookSecret": {
+            "type": "string"
+          },
+          "clientWebhookTrafficWarnPercent": {
+            "maximum": 100,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "clientWebhookURI": {
+            "type": "string"
+          },
           "datepicker": {
             "type": "string"
           },
@@ -159,6 +176,9 @@
           "mcpEnable": {
             "type": "boolean"
           },
+          "mvConfigSeed": {
+            "type": "string"
+          },
           "networkTrafficInterface": {
             "example": "eth0",
             "type": "string"
@@ -208,6 +228,9 @@
           },
           "publicIpv6Override": {
             "type": "string"
+          },
+          "publicQuotaApiEnable": {
+            "type": "boolean"
           },
           "realityScanCandidates": {
             "type": "string"
@@ -629,6 +652,17 @@
             "minimum": 0,
             "type": "integer"
           },
+          "trialAutoPurgeEnable": {
+            "type": "boolean"
+          },
+          "trialAutoPurgeGraceMinutes": {
+            "maximum": 10080,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "trialAutoPurgeGroup": {
+            "type": "string"
+          },
           "trustedProxyCIDRs": {
             "type": "string"
           },
@@ -698,6 +732,11 @@
           }
         },
         "required": [
+          "clientWebhookEnable",
+          "clientWebhookExpiryWarnHours",
+          "clientWebhookSecret",
+          "clientWebhookTrafficWarnPercent",
+          "clientWebhookURI",
           "datepicker",
           "discordAdminIds",
           "discordBotBackup",
@@ -738,6 +777,7 @@
           "ldapUserFilter",
           "ldapVlessField",
           "mcpEnable",
+          "mvConfigSeed",
           "networkTrafficInterface",
           "networkTrafficMode",
           "nodeDownThreshold",
@@ -749,6 +789,7 @@
           "publicIpv4Override",
           "publicIpv6Detect",
           "publicIpv6Override",
+          "publicQuotaApiEnable",
           "realityScanCandidates",
           "remarkTemplate",
           "restartXrayOnClientDisable",
@@ -880,6 +921,9 @@
           "tgRunTime",
           "timeLocation",
           "trafficDiff",
+          "trialAutoPurgeEnable",
+          "trialAutoPurgeGraceMinutes",
+          "trialAutoPurgeGroup",
           "trustedProxyCIDRs",
           "twoFactorEnable",
           "twoFactorToken",
@@ -905,6 +949,23 @@
       },
       "AllSettingView": {
         "properties": {
+          "clientWebhookEnable": {
+            "type": "boolean"
+          },
+          "clientWebhookExpiryWarnHours": {
+            "type": "string"
+          },
+          "clientWebhookSecret": {
+            "type": "string"
+          },
+          "clientWebhookTrafficWarnPercent": {
+            "maximum": 100,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "clientWebhookURI": {
+            "type": "string"
+          },
           "datepicker": {
             "type": "string"
           },
@@ -963,6 +1024,9 @@
             "type": "boolean"
           },
           "hasApiToken": {
+            "type": "boolean"
+          },
+          "hasClientWebhookSecret": {
             "type": "boolean"
           },
           "hasDiscordBotToken": {
@@ -1066,6 +1130,9 @@
           "mcpEnable": {
             "type": "boolean"
           },
+          "mvConfigSeed": {
+            "type": "string"
+          },
           "networkTrafficInterface": {
             "example": "eth0",
             "type": "string"
@@ -1115,6 +1182,9 @@
           },
           "publicIpv6Override": {
             "type": "string"
+          },
+          "publicQuotaApiEnable": {
+            "type": "boolean"
           },
           "realityScanCandidates": {
             "type": "string"
@@ -1536,6 +1606,17 @@
             "minimum": 0,
             "type": "integer"
           },
+          "trialAutoPurgeEnable": {
+            "type": "boolean"
+          },
+          "trialAutoPurgeGraceMinutes": {
+            "maximum": 10080,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "trialAutoPurgeGroup": {
+            "type": "string"
+          },
           "trustedProxyCIDRs": {
             "type": "string"
           },
@@ -1605,6 +1686,11 @@
           }
         },
         "required": [
+          "clientWebhookEnable",
+          "clientWebhookExpiryWarnHours",
+          "clientWebhookSecret",
+          "clientWebhookTrafficWarnPercent",
+          "clientWebhookURI",
           "datepicker",
           "discordAdminIds",
           "discordBotBackup",
@@ -1623,6 +1709,7 @@
           "externalTrafficInformURI",
           "happLinkEnable",
           "hasApiToken",
+          "hasClientWebhookSecret",
           "hasDiscordBotToken",
           "hasLdapPassword",
           "hasNordSecret",
@@ -1655,6 +1742,7 @@
           "ldapUserFilter",
           "ldapVlessField",
           "mcpEnable",
+          "mvConfigSeed",
           "networkTrafficInterface",
           "networkTrafficMode",
           "nodeDownThreshold",
@@ -1666,6 +1754,7 @@
           "publicIpv4Override",
           "publicIpv6Detect",
           "publicIpv6Override",
+          "publicQuotaApiEnable",
           "realityScanCandidates",
           "remarkTemplate",
           "restartXrayOnClientDisable",
@@ -1797,6 +1886,9 @@
           "tgRunTime",
           "timeLocation",
           "trafficDiff",
+          "trialAutoPurgeEnable",
+          "trialAutoPurgeGraceMinutes",
+          "trialAutoPurgeGroup",
           "trustedProxyCIDRs",
           "twoFactorEnable",
           "twoFactorToken",
@@ -2425,6 +2517,9 @@
             "format": "int64",
             "type": "integer"
           },
+          "externalId": {
+            "type": "string"
+          },
           "flow": {
             "description": "Flow control (XTLS)",
             "type": "string"
@@ -2611,6 +2706,101 @@
         ],
         "type": "object"
       },
+      "ClientExtendRequest": {
+        "description": "ClientExtendRequest defines an atomic renewal/extension for an existing client.",
+        "properties": {
+          "addBytes": {
+            "example": 0,
+            "format": "int64",
+            "type": "integer"
+          },
+          "addDays": {
+            "example": 30,
+            "type": "integer"
+          },
+          "addGB": {
+            "example": 100,
+            "type": "number"
+          },
+          "addSeconds": {
+            "example": 0,
+            "format": "int64",
+            "type": "integer"
+          },
+          "enable": {
+            "example": true,
+            "nullable": true,
+            "type": "boolean"
+          },
+          "fromNowIfExpired": {
+            "example": true,
+            "nullable": true,
+            "type": "boolean"
+          },
+          "resetTraffic": {
+            "example": true,
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "ClientExtendResult": {
+        "description": "ClientExtendResult returns the post-extension quota and expiry state.",
+        "properties": {
+          "down": {
+            "example": 0,
+            "format": "int64",
+            "type": "integer"
+          },
+          "email": {
+            "example": "vip-user-01",
+            "type": "string"
+          },
+          "enable": {
+            "example": true,
+            "type": "boolean"
+          },
+          "expiryTime": {
+            "example": 1798761600000,
+            "format": "int64",
+            "type": "integer"
+          },
+          "resetTraffic": {
+            "example": true,
+            "type": "boolean"
+          },
+          "subId": {
+            "example": "abcdef1234567890",
+            "type": "string"
+          },
+          "totalGB": {
+            "example": 107374182400,
+            "format": "int64",
+            "type": "integer"
+          },
+          "up": {
+            "example": 0,
+            "format": "int64",
+            "type": "integer"
+          },
+          "uuid": {
+            "example": "11111111-2222-3333-4444-555555555555",
+            "type": "string"
+          }
+        },
+        "required": [
+          "down",
+          "email",
+          "enable",
+          "expiryTime",
+          "resetTraffic",
+          "subId",
+          "totalGB",
+          "up",
+          "uuid"
+        ],
+        "type": "object"
+      },
       "ClientInbound": {
         "properties": {
           "clientId": {
@@ -2789,6 +2979,9 @@
             "format": "int64",
             "type": "integer"
           },
+          "externalId": {
+            "type": "string"
+          },
           "flow": {
             "type": "string"
           },
@@ -2892,6 +3085,7 @@
           "email",
           "enable",
           "expiryTime",
+          "externalId",
           "flow",
           "forwardedPorts",
           "group",
@@ -4526,6 +4720,39 @@
         ],
         "type": "object"
       },
+      "MvConfigExport": {
+        "description": "MvConfigExport is returned by GET /panel/api/clients/mvConfig/:email.",
+        "properties": {
+          "email": {
+            "example": "vip-user-01",
+            "type": "string"
+          },
+          "filename": {
+            "example": "Dialog-Zoom-VIP.mv",
+            "type": "string"
+          },
+          "mvContent": {
+            "example": "MV1:base64url-payload",
+            "type": "string"
+          },
+          "name": {
+            "example": "Dialog-Zoom-VIP",
+            "type": "string"
+          },
+          "rawUri": {
+            "example": "vless://uuid@vpn.metrodens.site:443?security=tls&sni=st1.zoom.us&type=tcp&vcn=vpn.metrodens.site#Dialog-Zoom-VIP",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "filename",
+          "mvContent",
+          "name",
+          "rawUri"
+        ],
+        "type": "object"
+      },
       "NetworkInterfaceOption": {
         "properties": {
           "name": {
@@ -5591,6 +5818,53 @@
           "xrayError",
           "xrayState",
           "xrayVersion"
+        ],
+        "type": "object"
+      },
+      "PublicQuotaResponse": {
+        "description": "PublicQuotaResponse mirrors MetroVPN ClientQuotaFetcher's expected payload.",
+        "properties": {
+          "down": {
+            "example": 2147483648,
+            "format": "int64",
+            "type": "integer"
+          },
+          "email": {
+            "example": "vip-user-01",
+            "type": "string"
+          },
+          "enable": {
+            "example": true,
+            "type": "boolean"
+          },
+          "expiryTime": {
+            "example": 1798761600000,
+            "format": "int64",
+            "type": "integer"
+          },
+          "found": {
+            "example": true,
+            "type": "boolean"
+          },
+          "total": {
+            "example": 107374182400,
+            "format": "int64",
+            "type": "integer"
+          },
+          "up": {
+            "example": 104857600,
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "down",
+          "email",
+          "enable",
+          "expiryTime",
+          "found",
+          "total",
+          "up"
         ],
         "type": "object"
       },
@@ -6754,6 +7028,61 @@
                 "example": {
                   "success": true,
                   "obj": "csrf-token-string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/quota": {
+      "get": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Public, rate-limited per-UUID quota lookup for MetroVPN clients (served on both panel and subscription servers when publicQuotaApiEnable is true).",
+        "operationId": "get_api_quota",
+        "parameters": [
+          {
+            "name": "uuid",
+            "in": "query",
+            "required": true,
+            "description": "Client UUID.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {
+                      "$ref": "#/components/schemas/PublicQuotaResponse"
+                    }
+                  }
+                },
+                "example": {
+                  "success": true,
+                  "obj": {
+                    "down": 2147483648,
+                    "email": "vip-user-01",
+                    "enable": true,
+                    "expiryTime": 1798761600000,
+                    "found": true,
+                    "total": 107374182400,
+                    "up": 104857600
+                  }
                 }
               }
             }
@@ -10659,6 +10988,47 @@
         }
       }
     },
+    "/panel/api/clients/get/externalId/{externalId}": {
+      "get": {
+        "tags": [
+          "Clients"
+        ],
+        "summary": "Fetch clients by external identifier (for example a WhatsApp phone number or CRM ID stored in client.externalId).",
+        "operationId": "get_panel_api_clients_get_externalId_externalId",
+        "parameters": [
+          {
+            "name": "externalId",
+            "in": "path",
+            "required": true,
+            "description": "External user identifier (e.g. wa:94771234567).",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/panel/api/clients/add": {
       "post": {
         "tags": [
@@ -14195,6 +14565,219 @@
         }
       }
     },
+    "/panel/api/clients/extend/{email}": {
+      "post": {
+        "tags": [
+          "Clients"
+        ],
+        "summary": "Atomically renew or extend an existing client (add days/seconds, add or replace data quota, optionally reset traffic counters, and re-enable) with zero-downtime hot reload.",
+        "operationId": "post_panel_api_clients_extend_email",
+        "parameters": [
+          {
+            "name": "email",
+            "in": "path",
+            "required": true,
+            "description": "Client email (unique identifier).",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "addDays": {
+                    "type": "integer",
+                    "description": "Days to add to expiry."
+                  },
+                  "addSeconds": {
+                    "type": "integer",
+                    "description": "Seconds to add to expiry."
+                  },
+                  "addGB": {
+                    "type": "integer",
+                    "description": "Data quota in GiB."
+                  },
+                  "addBytes": {
+                    "type": "integer",
+                    "description": "Data quota in bytes."
+                  },
+                  "resetTraffic": {
+                    "type": "boolean",
+                    "description": "Reset traffic counters and replace total quota when addGB/addBytes > 0."
+                  },
+                  "enable": {
+                    "type": "boolean",
+                    "description": "Enable client (defaults to true)."
+                  },
+                  "fromNowIfExpired": {
+                    "type": "boolean",
+                    "description": "Extend from current time if already expired (defaults to true)."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {
+                      "$ref": "#/components/schemas/ClientExtendResult"
+                    }
+                  }
+                },
+                "example": {
+                  "success": true,
+                  "obj": {
+                    "down": 0,
+                    "email": "vip-user-01",
+                    "enable": true,
+                    "expiryTime": 1798761600000,
+                    "resetTraffic": true,
+                    "subId": "abcdef1234567890",
+                    "totalGB": 107374182400,
+                    "up": 0,
+                    "uuid": "11111111-2222-3333-4444-555555555555"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/clients/mvConfig/{email}": {
+      "get": {
+        "tags": [
+          "Clients"
+        ],
+        "summary": "Export a MetroVPN .mv (MV1 AES-256-GCM) sealed config container and vcn-enabled URI for a client, embedding live quota metadata.",
+        "operationId": "get_panel_api_clients_mvConfig_email",
+        "parameters": [
+          {
+            "name": "email",
+            "in": "path",
+            "required": true,
+            "description": "Client email (unique identifier).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "inboundId",
+            "in": "query",
+            "required": true,
+            "description": "Optional inbound ID filter.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "host",
+            "in": "query",
+            "required": true,
+            "description": "Optional public host override.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "port",
+            "in": "query",
+            "required": true,
+            "description": "Optional public port override.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "sni",
+            "in": "query",
+            "required": true,
+            "description": "Optional TLS SNI override.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "vcn",
+            "in": "query",
+            "required": true,
+            "description": "Optional verifyPeerCertByName override.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "remark",
+            "in": "query",
+            "required": true,
+            "description": "Optional profile name / remark.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "note",
+            "in": "query",
+            "required": true,
+            "description": "Optional note embedded in .mv payload.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {
+                      "$ref": "#/components/schemas/MvConfigExport"
+                    }
+                  }
+                },
+                "example": {
+                  "success": true,
+                  "obj": {
+                    "email": "vip-user-01",
+                    "filename": "Dialog-Zoom-VIP.mv",
+                    "mvContent": "MV1:base64url-payload",
+                    "name": "Dialog-Zoom-VIP",
+                    "rawUri": "vless://uuid@vpn.metrodens.site:443?security=tls&sni=st1.zoom.us&type=tcp&vcn=vpn.metrodens.site#Dialog-Zoom-VIP"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/panel/api/nodes/list": {
       "get": {
         "tags": [
@@ -17146,6 +17729,60 @@
         ],
         "summary": "Send a text test notification using the saved WeChat destination. Supports WeCom group robots and compatible personal WeChat webhook gateways. Requires WeChat notifications to be enabled.",
         "operationId": "post_panel_api_setting_testWechat",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/setting/testClientWebhook": {
+      "post": {
+        "tags": [
+          "Settings"
+        ],
+        "summary": "Send an HMAC-SHA256 signed test webhook event to the configured (or overridden) client lifecycle webhook URI.",
+        "operationId": "post_panel_api_setting_testClientWebhook",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "uri": {
+                    "type": "string",
+                    "description": "Optional URI override."
+                  },
+                  "secret": {
+                    "type": "string",
+                    "description": "Optional HMAC secret override."
+                  }
+                },
+                "required": [
+                  "uri",
+                  "secret"
+                ]
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Successful response",

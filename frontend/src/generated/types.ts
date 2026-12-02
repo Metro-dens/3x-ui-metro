@@ -7,6 +7,11 @@ export type ProcessState = string;
 export type Protocol = string;
 
 export interface AllSetting {
+  clientWebhookEnable: boolean;
+  clientWebhookExpiryWarnHours: string;
+  clientWebhookSecret: string;
+  clientWebhookTrafficWarnPercent: number;
+  clientWebhookURI: string;
   datepicker: string;
   discordAdminIds: string;
   discordBotBackup: boolean;
@@ -47,6 +52,7 @@ export interface AllSetting {
   ldapUserFilter: string;
   ldapVlessField: string;
   mcpEnable: boolean;
+  mvConfigSeed: string;
   networkTrafficInterface: string;
   networkTrafficMode: string;
   nodeDownThreshold: number;
@@ -58,6 +64,7 @@ export interface AllSetting {
   publicIpv4Override: string;
   publicIpv6Detect: boolean;
   publicIpv6Override: string;
+  publicQuotaApiEnable: boolean;
   realityScanCandidates: string;
   remarkTemplate: string;
   restartXrayOnClientDepleted?: boolean | null;
@@ -190,6 +197,9 @@ export interface AllSetting {
   tgRunTime: string;
   timeLocation: string;
   trafficDiff: number;
+  trialAutoPurgeEnable: boolean;
+  trialAutoPurgeGraceMinutes: number;
+  trialAutoPurgeGroup: string;
   trustedProxyCIDRs: string;
   twoFactorEnable: boolean;
   twoFactorToken: string;
@@ -213,6 +223,11 @@ export interface AllSetting {
 }
 
 export interface AllSettingView {
+  clientWebhookEnable: boolean;
+  clientWebhookExpiryWarnHours: string;
+  clientWebhookSecret: string;
+  clientWebhookTrafficWarnPercent: number;
+  clientWebhookURI: string;
   datepicker: string;
   discordAdminIds: string;
   discordBotBackup: boolean;
@@ -231,6 +246,7 @@ export interface AllSettingView {
   externalTrafficInformURI: string;
   happLinkEnable: boolean;
   hasApiToken: boolean;
+  hasClientWebhookSecret: boolean;
   hasDiscordBotToken: boolean;
   hasLdapPassword: boolean;
   hasNordSecret: boolean;
@@ -263,6 +279,7 @@ export interface AllSettingView {
   ldapUserFilter: string;
   ldapVlessField: string;
   mcpEnable: boolean;
+  mvConfigSeed: string;
   networkTrafficInterface: string;
   networkTrafficMode: string;
   nodeDownThreshold: number;
@@ -274,6 +291,7 @@ export interface AllSettingView {
   publicIpv4Override: string;
   publicIpv6Detect: boolean;
   publicIpv6Override: string;
+  publicQuotaApiEnable: boolean;
   realityScanCandidates: string;
   remarkTemplate: string;
   restartXrayOnClientDepleted?: boolean | null;
@@ -406,6 +424,9 @@ export interface AllSettingView {
   tgRunTime: string;
   timeLocation: string;
   trafficDiff: number;
+  trialAutoPurgeEnable: boolean;
+  trialAutoPurgeGraceMinutes: number;
+  trialAutoPurgeGroup: string;
   trustedProxyCIDRs: string;
   twoFactorEnable: boolean;
   twoFactorToken: string;
@@ -573,6 +594,7 @@ export interface Client {
   email: string;
   enable: boolean;
   expiryTime: number;
+  externalId?: string;
   flow?: string;
   forwardedPorts?: string | null;
   group?: string;
@@ -608,6 +630,28 @@ export interface ClientChangeLog {
   newValue: string;
   oldValue: string;
   source: string;
+}
+
+export interface ClientExtendRequest {
+  addBytes?: number;
+  addDays?: number;
+  addGB?: number;
+  addSeconds?: number;
+  enable?: boolean | null;
+  fromNowIfExpired?: boolean | null;
+  resetTraffic?: boolean;
+}
+
+export interface ClientExtendResult {
+  down: number;
+  email: string;
+  enable: boolean;
+  expiryTime: number;
+  resetTraffic: boolean;
+  subId: string;
+  totalGB: number;
+  up: number;
+  uuid: string;
 }
 
 export interface ClientInbound {
@@ -655,6 +699,7 @@ export interface ClientRecord {
   email: string;
   enable: boolean;
   expiryTime: number;
+  externalId: string;
   flow: string;
   forwardedPorts: string;
   group: string;
@@ -1035,6 +1080,14 @@ export interface Msg {
   success: boolean;
 }
 
+export interface MvConfigExport {
+  email: string;
+  filename: string;
+  mvContent: string;
+  name: string;
+  rawUri: string;
+}
+
 export interface NetworkInterfaceOption {
   name: string;
   up: boolean;
@@ -1260,6 +1313,16 @@ export interface ProbeResultUI {
   xrayError: string;
   xrayState: string;
   xrayVersion: string;
+}
+
+export interface PublicQuotaResponse {
+  down: number;
+  email: string;
+  enable: boolean;
+  expiryTime: number;
+  found: boolean;
+  total: number;
+  up: number;
 }
 
 export interface Readiness {

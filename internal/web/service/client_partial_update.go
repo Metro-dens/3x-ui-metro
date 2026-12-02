@@ -79,6 +79,9 @@ func fillAbsentClientFields(rec *model.ClientRecord, updated *model.Client, limi
 	if !keys.has("tgId") {
 		updated.TgID = stored.TgID
 	}
+	if !keys.has("externalId") {
+		updated.ExternalID = stored.ExternalID
+	}
 	if !keys.has("group") {
 		updated.Group = stored.Group
 	}

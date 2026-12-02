@@ -251,6 +251,9 @@ func initModels() error {
 	if err := migrateClientEmailLowerIndex(); err != nil {
 		return err
 	}
+	if err := migrateClientExternalIDColumn(); err != nil {
+		return err
+	}
 	if IsPostgres() {
 		if err := resyncPostgresSequences(db, models); err != nil {
 			log.Printf("Error resyncing postgres sequences: %v", err)
@@ -454,6 +457,19 @@ func migrateClientEmailLowerIndex() error {
 		return nil
 	}
 	return db.Exec("CREATE INDEX IF NOT EXISTS idx_clients_email_lower ON clients (LOWER(email))").Error
+}
+
+func migrateClientExternalIDColumn() error {
+	if !db.Migrator().HasColumn(&model.ClientRecord{}, "external_id") {
+		return nil
+	}
+	if err := db.Exec("UPDATE clients SET external_id = '' WHERE external_id IS NULL").Error; err != nil {
+		return err
+	}
+	if db.Migrator().HasIndex(&model.ClientRecord{}, "idx_clients_external_id") {
+		return nil
+	}
+	return db.Migrator().CreateIndex(&model.ClientRecord{}, "ExternalID")
 }
 
 func migrateHostVerifyPeerCertByNameColumn() error {

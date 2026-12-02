@@ -82,6 +82,7 @@ func applyClientRecordMerge(row *model.ClientRecord, incoming *model.ClientRecor
 	row.ExpiryTime = incoming.ExpiryTime
 	row.Enable = incoming.Enable
 	row.TgID = incoming.TgID
+	row.ExternalID = incoming.ExternalID
 	if incoming.Group != "" {
 		row.Group = incoming.Group
 	}

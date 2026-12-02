@@ -27,13 +27,17 @@ type IndexController struct {
 	BaseController
 
 	settingService service.SettingService
+	clientService  service.ClientService
 	userService    panel.UserService
 	tgbot          tgbot.Tgbot
+	quotaLimiter   *service.QuotaRateLimiter
 }
 
 // NewIndexController creates a new IndexController and initializes its routes.
 func NewIndexController(g *gin.RouterGroup) *IndexController {
-	a := &IndexController{}
+	a := &IndexController{
+		quotaLimiter: service.NewQuotaRateLimiter(60, time.Minute),
+	}
 	a.initRouter(g)
 	return a
 }
@@ -42,11 +46,46 @@ func NewIndexController(g *gin.RouterGroup) *IndexController {
 func (a *IndexController) initRouter(g *gin.RouterGroup) {
 	g.GET("/", a.index)
 	g.GET("/csrf-token", a.csrfToken)
+	g.GET("/api/quota", a.PublicQuota)
 
 	// The route carries three short fields; anything longer is refused unread.
 	g.POST("/login", middleware.MaxBodyBytes(16<<10), middleware.CSRFMiddleware(getRemoteIp), a.login)
 	g.POST("/logout", middleware.CSRFMiddleware(getRemoteIp), a.logout)
 	g.POST("/getTwoFactorEnable", middleware.CSRFMiddleware(getRemoteIp), a.getTwoFactorEnable)
+}
+
+// PublicQuota serves GET /api/quota?uuid=<uuid> for MetroVPN clients with per-IP rate limiting.
+func (a *IndexController) PublicQuota(c *gin.Context) {
+	c.Header("Cache-Control", "no-store")
+	enabled, err := a.settingService.GetPublicQuotaApiEnable()
+	if err != nil || !enabled {
+		c.JSON(http.StatusNotFound, gin.H{"success": false, "found": false})
+		return
+	}
+	if !a.quotaLimiter.Allow(getRemoteIp(c)) {
+		c.JSON(http.StatusTooManyRequests, gin.H{"success": false, "found": false, "msg": "rate limit exceeded"})
+		return
+	}
+	resp, err := a.clientService.GetPublicQuotaByUUID(c.Query("uuid"))
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"success": false, "found": false, "msg": err.Error()})
+		return
+	}
+	if !resp.Found {
+		c.JSON(http.StatusNotFound, gin.H{"success": false, "found": false})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{
+		"success":    true,
+		"found":      true,
+		"email":      resp.Email,
+		"up":         resp.Up,
+		"down":       resp.Down,
+		"total":      resp.Total,
+		"expiryTime": resp.ExpiryTime,
+		"enable":     resp.Enable,
+		"obj":        resp,
+	})
 }
 
 // index handles the root route, redirecting logged-in users to the panel or showing the login page.
