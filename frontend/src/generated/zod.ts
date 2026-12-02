@@ -19,6 +19,11 @@ export const ProtocolSchema = z.string();
 export type Protocol = z.infer<typeof ProtocolSchema>;
 
 export const AllSettingSchema = z.object({
+  clientWebhookEnable: z.boolean(),
+  clientWebhookExpiryWarnHours: z.string(),
+  clientWebhookSecret: z.string(),
+  clientWebhookTrafficWarnPercent: z.number().int().min(0).max(100),
+  clientWebhookURI: z.string(),
   datepicker: z.string(),
   discordAdminIds: z.string(),
   discordBotBackup: z.boolean(),
@@ -59,6 +64,7 @@ export const AllSettingSchema = z.object({
   ldapUserFilter: z.string(),
   ldapVlessField: z.string(),
   mcpEnable: z.boolean(),
+  mvConfigSeed: z.string(),
   networkTrafficInterface: z.string(),
   networkTrafficMode: z.enum(['legacy', 'auto', 'manual']),
   nodeDownThreshold: z.number().int().min(1).max(100),
@@ -70,6 +76,7 @@ export const AllSettingSchema = z.object({
   publicIpv4Override: z.string(),
   publicIpv6Detect: z.boolean(),
   publicIpv6Override: z.string(),
+  publicQuotaApiEnable: z.boolean(),
   realityScanCandidates: z.string(),
   remarkTemplate: z.string(),
   restartXrayOnClientDepleted: z.boolean().nullable().optional(),
@@ -202,6 +209,9 @@ export const AllSettingSchema = z.object({
   tgRunTime: z.string(),
   timeLocation: z.string(),
   trafficDiff: z.number().int().min(0).max(100),
+  trialAutoPurgeEnable: z.boolean(),
+  trialAutoPurgeGraceMinutes: z.number().int().min(0).max(10080),
+  trialAutoPurgeGroup: z.string(),
   trustedProxyCIDRs: z.string(),
   twoFactorEnable: z.boolean(),
   twoFactorToken: z.string(),
@@ -226,6 +236,11 @@ export const AllSettingSchema = z.object({
 export type AllSetting = z.infer<typeof AllSettingSchema>;
 
 export const AllSettingViewSchema = z.object({
+  clientWebhookEnable: z.boolean(),
+  clientWebhookExpiryWarnHours: z.string(),
+  clientWebhookSecret: z.string(),
+  clientWebhookTrafficWarnPercent: z.number().int().min(0).max(100),
+  clientWebhookURI: z.string(),
   datepicker: z.string(),
   discordAdminIds: z.string(),
   discordBotBackup: z.boolean(),
@@ -244,6 +259,7 @@ export const AllSettingViewSchema = z.object({
   externalTrafficInformURI: z.string(),
   happLinkEnable: z.boolean(),
   hasApiToken: z.boolean(),
+  hasClientWebhookSecret: z.boolean(),
   hasDiscordBotToken: z.boolean(),
   hasLdapPassword: z.boolean(),
   hasNordSecret: z.boolean(),
@@ -276,6 +292,7 @@ export const AllSettingViewSchema = z.object({
   ldapUserFilter: z.string(),
   ldapVlessField: z.string(),
   mcpEnable: z.boolean(),
+  mvConfigSeed: z.string(),
   networkTrafficInterface: z.string(),
   networkTrafficMode: z.enum(['legacy', 'auto', 'manual']),
   nodeDownThreshold: z.number().int().min(1).max(100),
@@ -287,6 +304,7 @@ export const AllSettingViewSchema = z.object({
   publicIpv4Override: z.string(),
   publicIpv6Detect: z.boolean(),
   publicIpv6Override: z.string(),
+  publicQuotaApiEnable: z.boolean(),
   realityScanCandidates: z.string(),
   remarkTemplate: z.string(),
   restartXrayOnClientDepleted: z.boolean().nullable().optional(),
@@ -419,6 +437,9 @@ export const AllSettingViewSchema = z.object({
   tgRunTime: z.string(),
   timeLocation: z.string(),
   trafficDiff: z.number().int().min(0).max(100),
+  trialAutoPurgeEnable: z.boolean(),
+  trialAutoPurgeGraceMinutes: z.number().int().min(0).max(10080),
+  trialAutoPurgeGroup: z.string(),
   trustedProxyCIDRs: z.string(),
   twoFactorEnable: z.boolean(),
   twoFactorToken: z.string(),
@@ -606,6 +627,7 @@ export const ClientSchema = z.object({
   email: z.string(),
   enable: z.boolean(),
   expiryTime: z.number().int(),
+  externalId: z.string().optional(),
   flow: z.string().optional(),
   forwardedPorts: z.string().nullable().optional(),
   group: z.string().optional(),
@@ -644,6 +666,30 @@ export const ClientChangeLogSchema = z.object({
   source: z.string(),
 });
 export type ClientChangeLog = z.infer<typeof ClientChangeLogSchema>;
+
+export const ClientExtendRequestSchema = z.object({
+  addBytes: z.number().int().optional(),
+  addDays: z.number().int().optional(),
+  addGB: z.number().optional(),
+  addSeconds: z.number().int().optional(),
+  enable: z.boolean().nullable().optional(),
+  fromNowIfExpired: z.boolean().nullable().optional(),
+  resetTraffic: z.boolean().optional(),
+});
+export type ClientExtendRequest = z.infer<typeof ClientExtendRequestSchema>;
+
+export const ClientExtendResultSchema = z.object({
+  down: z.number().int(),
+  email: z.string(),
+  enable: z.boolean(),
+  expiryTime: z.number().int(),
+  resetTraffic: z.boolean(),
+  subId: z.string(),
+  totalGB: z.number().int(),
+  up: z.number().int(),
+  uuid: z.string(),
+});
+export type ClientExtendResult = z.infer<typeof ClientExtendResultSchema>;
 
 export const ClientInboundSchema = z.object({
   clientId: z.number().int(),
@@ -695,6 +741,7 @@ export const ClientRecordSchema = z.object({
   email: z.string(),
   enable: z.boolean(),
   expiryTime: z.number().int(),
+  externalId: z.string(),
   flow: z.string(),
   forwardedPorts: z.string(),
   group: z.string(),
@@ -1106,6 +1153,15 @@ export const MsgSchema = z.object({
 });
 export type Msg = z.infer<typeof MsgSchema>;
 
+export const MvConfigExportSchema = z.object({
+  email: z.string(),
+  filename: z.string(),
+  mvContent: z.string(),
+  name: z.string(),
+  rawUri: z.string(),
+});
+export type MvConfigExport = z.infer<typeof MvConfigExportSchema>;
+
 export const NetworkInterfaceOptionSchema = z.object({
   name: z.string(),
   up: z.boolean(),
@@ -1349,6 +1405,17 @@ export const ProbeResultUISchema = z.object({
   xrayVersion: z.string(),
 });
 export type ProbeResultUI = z.infer<typeof ProbeResultUISchema>;
+
+export const PublicQuotaResponseSchema = z.object({
+  down: z.number().int(),
+  email: z.string(),
+  enable: z.boolean(),
+  expiryTime: z.number().int(),
+  found: z.boolean(),
+  total: z.number().int(),
+  up: z.number().int(),
+});
+export type PublicQuotaResponse = z.infer<typeof PublicQuotaResponseSchema>;
 
 export const ReadinessSchema = z.object({
   blockers: z.array(z.lazy(() => BlockerSchema)),

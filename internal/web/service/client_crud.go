@@ -1001,6 +1001,7 @@ func (s *ClientService) update(inboundSvc *InboundService, id int, updated model
 				"total_gb":             merged.TotalGB,
 				"expiry_time":          merged.ExpiryTime,
 				"tg_id":                merged.TgID,
+				"external_id":          merged.ExternalID,
 				"comment":              merged.Comment,
 				"reset":                merged.Reset,
 				"reset_day":            merged.ResetDay,
