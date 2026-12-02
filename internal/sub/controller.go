@@ -369,6 +369,7 @@ func NewSUBController(g *gin.RouterGroup, options ...SUBControllerOption) *SUBCo
 func (a *SUBController) initRouter(g *gin.RouterGroup) {
 	// Static assets mount on the engine outside this group: cheap, no DB reads, intentionally unguarded.
 	g.Use(subRateLimitGuard(a.rateLimiter, a.trustedProxyCIDRs))
+	g.GET("/api/quota", setNoCacheHeaders, a.publicQuota)
 	gLink := g.Group(a.subPath, setNoCacheHeaders)
 	gLink.GET(":subid", a.subs)
 	gLink.HEAD(":subid", a.subs)

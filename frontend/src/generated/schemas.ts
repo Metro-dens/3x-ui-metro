@@ -2,6 +2,23 @@
 export const SCHEMAS: Record<string, unknown> = {
   "AllSetting": {
     "properties": {
+      "clientWebhookEnable": {
+        "type": "boolean"
+      },
+      "clientWebhookExpiryWarnHours": {
+        "type": "string"
+      },
+      "clientWebhookSecret": {
+        "type": "string"
+      },
+      "clientWebhookTrafficWarnPercent": {
+        "maximum": 100,
+        "minimum": 0,
+        "type": "integer"
+      },
+      "clientWebhookURI": {
+        "type": "string"
+      },
       "datepicker": {
         "type": "string"
       },
@@ -133,6 +150,9 @@ export const SCHEMAS: Record<string, unknown> = {
       "mcpEnable": {
         "type": "boolean"
       },
+      "mvConfigSeed": {
+        "type": "string"
+      },
       "networkTrafficInterface": {
         "example": "eth0",
         "type": "string"
@@ -182,6 +202,9 @@ export const SCHEMAS: Record<string, unknown> = {
       },
       "publicIpv6Override": {
         "type": "string"
+      },
+      "publicQuotaApiEnable": {
+        "type": "boolean"
       },
       "realityScanCandidates": {
         "type": "string"
@@ -603,6 +626,17 @@ export const SCHEMAS: Record<string, unknown> = {
         "minimum": 0,
         "type": "integer"
       },
+      "trialAutoPurgeEnable": {
+        "type": "boolean"
+      },
+      "trialAutoPurgeGraceMinutes": {
+        "maximum": 10080,
+        "minimum": 0,
+        "type": "integer"
+      },
+      "trialAutoPurgeGroup": {
+        "type": "string"
+      },
       "trustedProxyCIDRs": {
         "type": "string"
       },
@@ -672,6 +706,11 @@ export const SCHEMAS: Record<string, unknown> = {
       }
     },
     "required": [
+      "clientWebhookEnable",
+      "clientWebhookExpiryWarnHours",
+      "clientWebhookSecret",
+      "clientWebhookTrafficWarnPercent",
+      "clientWebhookURI",
       "datepicker",
       "discordAdminIds",
       "discordBotBackup",
@@ -712,6 +751,7 @@ export const SCHEMAS: Record<string, unknown> = {
       "ldapUserFilter",
       "ldapVlessField",
       "mcpEnable",
+      "mvConfigSeed",
       "networkTrafficInterface",
       "networkTrafficMode",
       "nodeDownThreshold",
@@ -723,6 +763,7 @@ export const SCHEMAS: Record<string, unknown> = {
       "publicIpv4Override",
       "publicIpv6Detect",
       "publicIpv6Override",
+      "publicQuotaApiEnable",
       "realityScanCandidates",
       "remarkTemplate",
       "restartXrayOnClientDisable",
@@ -854,6 +895,9 @@ export const SCHEMAS: Record<string, unknown> = {
       "tgRunTime",
       "timeLocation",
       "trafficDiff",
+      "trialAutoPurgeEnable",
+      "trialAutoPurgeGraceMinutes",
+      "trialAutoPurgeGroup",
       "trustedProxyCIDRs",
       "twoFactorEnable",
       "twoFactorToken",
@@ -879,6 +923,23 @@ export const SCHEMAS: Record<string, unknown> = {
   },
   "AllSettingView": {
     "properties": {
+      "clientWebhookEnable": {
+        "type": "boolean"
+      },
+      "clientWebhookExpiryWarnHours": {
+        "type": "string"
+      },
+      "clientWebhookSecret": {
+        "type": "string"
+      },
+      "clientWebhookTrafficWarnPercent": {
+        "maximum": 100,
+        "minimum": 0,
+        "type": "integer"
+      },
+      "clientWebhookURI": {
+        "type": "string"
+      },
       "datepicker": {
         "type": "string"
       },
@@ -937,6 +998,9 @@ export const SCHEMAS: Record<string, unknown> = {
         "type": "boolean"
       },
       "hasApiToken": {
+        "type": "boolean"
+      },
+      "hasClientWebhookSecret": {
         "type": "boolean"
       },
       "hasDiscordBotToken": {
@@ -1040,6 +1104,9 @@ export const SCHEMAS: Record<string, unknown> = {
       "mcpEnable": {
         "type": "boolean"
       },
+      "mvConfigSeed": {
+        "type": "string"
+      },
       "networkTrafficInterface": {
         "example": "eth0",
         "type": "string"
@@ -1089,6 +1156,9 @@ export const SCHEMAS: Record<string, unknown> = {
       },
       "publicIpv6Override": {
         "type": "string"
+      },
+      "publicQuotaApiEnable": {
+        "type": "boolean"
       },
       "realityScanCandidates": {
         "type": "string"
@@ -1510,6 +1580,17 @@ export const SCHEMAS: Record<string, unknown> = {
         "minimum": 0,
         "type": "integer"
       },
+      "trialAutoPurgeEnable": {
+        "type": "boolean"
+      },
+      "trialAutoPurgeGraceMinutes": {
+        "maximum": 10080,
+        "minimum": 0,
+        "type": "integer"
+      },
+      "trialAutoPurgeGroup": {
+        "type": "string"
+      },
       "trustedProxyCIDRs": {
         "type": "string"
       },
@@ -1579,6 +1660,11 @@ export const SCHEMAS: Record<string, unknown> = {
       }
     },
     "required": [
+      "clientWebhookEnable",
+      "clientWebhookExpiryWarnHours",
+      "clientWebhookSecret",
+      "clientWebhookTrafficWarnPercent",
+      "clientWebhookURI",
       "datepicker",
       "discordAdminIds",
       "discordBotBackup",
@@ -1597,6 +1683,7 @@ export const SCHEMAS: Record<string, unknown> = {
       "externalTrafficInformURI",
       "happLinkEnable",
       "hasApiToken",
+      "hasClientWebhookSecret",
       "hasDiscordBotToken",
       "hasLdapPassword",
       "hasNordSecret",
@@ -1629,6 +1716,7 @@ export const SCHEMAS: Record<string, unknown> = {
       "ldapUserFilter",
       "ldapVlessField",
       "mcpEnable",
+      "mvConfigSeed",
       "networkTrafficInterface",
       "networkTrafficMode",
       "nodeDownThreshold",
@@ -1640,6 +1728,7 @@ export const SCHEMAS: Record<string, unknown> = {
       "publicIpv4Override",
       "publicIpv6Detect",
       "publicIpv6Override",
+      "publicQuotaApiEnable",
       "realityScanCandidates",
       "remarkTemplate",
       "restartXrayOnClientDisable",
@@ -1771,6 +1860,9 @@ export const SCHEMAS: Record<string, unknown> = {
       "tgRunTime",
       "timeLocation",
       "trafficDiff",
+      "trialAutoPurgeEnable",
+      "trialAutoPurgeGraceMinutes",
+      "trialAutoPurgeGroup",
       "trustedProxyCIDRs",
       "twoFactorEnable",
       "twoFactorToken",
@@ -2399,6 +2491,9 @@ export const SCHEMAS: Record<string, unknown> = {
         "format": "int64",
         "type": "integer"
       },
+      "externalId": {
+        "type": "string"
+      },
       "flow": {
         "description": "Flow control (XTLS)",
         "type": "string"
@@ -2585,6 +2680,101 @@ export const SCHEMAS: Record<string, unknown> = {
     ],
     "type": "object"
   },
+  "ClientExtendRequest": {
+    "description": "ClientExtendRequest defines an atomic renewal/extension for an existing client.",
+    "properties": {
+      "addBytes": {
+        "example": 0,
+        "format": "int64",
+        "type": "integer"
+      },
+      "addDays": {
+        "example": 30,
+        "type": "integer"
+      },
+      "addGB": {
+        "example": 100,
+        "type": "number"
+      },
+      "addSeconds": {
+        "example": 0,
+        "format": "int64",
+        "type": "integer"
+      },
+      "enable": {
+        "example": true,
+        "nullable": true,
+        "type": "boolean"
+      },
+      "fromNowIfExpired": {
+        "example": true,
+        "nullable": true,
+        "type": "boolean"
+      },
+      "resetTraffic": {
+        "example": true,
+        "type": "boolean"
+      }
+    },
+    "type": "object"
+  },
+  "ClientExtendResult": {
+    "description": "ClientExtendResult returns the post-extension quota and expiry state.",
+    "properties": {
+      "down": {
+        "example": 0,
+        "format": "int64",
+        "type": "integer"
+      },
+      "email": {
+        "example": "vip-user-01",
+        "type": "string"
+      },
+      "enable": {
+        "example": true,
+        "type": "boolean"
+      },
+      "expiryTime": {
+        "example": 1798761600000,
+        "format": "int64",
+        "type": "integer"
+      },
+      "resetTraffic": {
+        "example": true,
+        "type": "boolean"
+      },
+      "subId": {
+        "example": "abcdef1234567890",
+        "type": "string"
+      },
+      "totalGB": {
+        "example": 107374182400,
+        "format": "int64",
+        "type": "integer"
+      },
+      "up": {
+        "example": 0,
+        "format": "int64",
+        "type": "integer"
+      },
+      "uuid": {
+        "example": "11111111-2222-3333-4444-555555555555",
+        "type": "string"
+      }
+    },
+    "required": [
+      "down",
+      "email",
+      "enable",
+      "expiryTime",
+      "resetTraffic",
+      "subId",
+      "totalGB",
+      "up",
+      "uuid"
+    ],
+    "type": "object"
+  },
   "ClientInbound": {
     "properties": {
       "clientId": {
@@ -2763,6 +2953,9 @@ export const SCHEMAS: Record<string, unknown> = {
         "format": "int64",
         "type": "integer"
       },
+      "externalId": {
+        "type": "string"
+      },
       "flow": {
         "type": "string"
       },
@@ -2866,6 +3059,7 @@ export const SCHEMAS: Record<string, unknown> = {
       "email",
       "enable",
       "expiryTime",
+      "externalId",
       "flow",
       "forwardedPorts",
       "group",
@@ -4500,6 +4694,39 @@ export const SCHEMAS: Record<string, unknown> = {
     ],
     "type": "object"
   },
+  "MvConfigExport": {
+    "description": "MvConfigExport is returned by GET /panel/api/clients/mvConfig/:email.",
+    "properties": {
+      "email": {
+        "example": "vip-user-01",
+        "type": "string"
+      },
+      "filename": {
+        "example": "Dialog-Zoom-VIP.mv",
+        "type": "string"
+      },
+      "mvContent": {
+        "example": "MV1:base64url-payload",
+        "type": "string"
+      },
+      "name": {
+        "example": "Dialog-Zoom-VIP",
+        "type": "string"
+      },
+      "rawUri": {
+        "example": "vless://uuid@vpn.metrodens.site:443?security=tls\u0026sni=st1.zoom.us\u0026type=tcp\u0026vcn=vpn.metrodens.site#Dialog-Zoom-VIP",
+        "type": "string"
+      }
+    },
+    "required": [
+      "email",
+      "filename",
+      "mvContent",
+      "name",
+      "rawUri"
+    ],
+    "type": "object"
+  },
   "NetworkInterfaceOption": {
     "properties": {
       "name": {
@@ -5565,6 +5792,53 @@ export const SCHEMAS: Record<string, unknown> = {
       "xrayError",
       "xrayState",
       "xrayVersion"
+    ],
+    "type": "object"
+  },
+  "PublicQuotaResponse": {
+    "description": "PublicQuotaResponse mirrors MetroVPN ClientQuotaFetcher's expected payload.",
+    "properties": {
+      "down": {
+        "example": 2147483648,
+        "format": "int64",
+        "type": "integer"
+      },
+      "email": {
+        "example": "vip-user-01",
+        "type": "string"
+      },
+      "enable": {
+        "example": true,
+        "type": "boolean"
+      },
+      "expiryTime": {
+        "example": 1798761600000,
+        "format": "int64",
+        "type": "integer"
+      },
+      "found": {
+        "example": true,
+        "type": "boolean"
+      },
+      "total": {
+        "example": 107374182400,
+        "format": "int64",
+        "type": "integer"
+      },
+      "up": {
+        "example": 104857600,
+        "format": "int64",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "down",
+      "email",
+      "enable",
+      "expiryTime",
+      "found",
+      "total",
+      "up"
     ],
     "type": "object"
   },

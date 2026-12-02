@@ -1017,12 +1017,13 @@ type Client struct {
 	ForwardedPorts      *string          `json:"forwardedPorts,omitempty"` // AmneziaWG port-forwarding spec, e.g. "80,443,8000-8100"; "" withdraws the forwards, omit to keep them
 	Secret              string           `json:"secret,omitempty" example:"ee1234567890abcdef1234567890abcd7777772e636c6f7564666c6172652e636f6d"`
 	AdTag               string           `json:"adTag,omitempty" example:"0123456789abcdef0123456789abcdef"`
-	Email               string           `json:"email"`                            // Client email identifier
-	LimitIP             int              `json:"limitIp"`                          // IP limit for this client
-	TotalGB             int64            `json:"totalGB" form:"totalGB"`           // Total traffic limit in GB
-	ExpiryTime          int64            `json:"expiryTime" form:"expiryTime"`     // Expiration timestamp
-	Enable              bool             `json:"enable" form:"enable"`             // Whether the client is enabled
-	TgID                int64            `json:"tgId" form:"tgId"`                 // Telegram user ID for notifications
+	Email               string           `json:"email"`                        // Client email identifier
+	LimitIP             int              `json:"limitIp"`                      // IP limit for this client
+	TotalGB             int64            `json:"totalGB" form:"totalGB"`       // Total traffic limit in GB
+	ExpiryTime          int64            `json:"expiryTime" form:"expiryTime"` // Expiration timestamp
+	Enable              bool             `json:"enable" form:"enable"`         // Whether the client is enabled
+	TgID                int64            `json:"tgId" form:"tgId"`             // Telegram user ID for notifications
+	ExternalID          string           `json:"externalId,omitempty" form:"externalId"`
 	SubID               string           `json:"subId" form:"subId"`               // Subscription identifier
 	Group               string           `json:"group,omitempty" form:"group"`     // Logical grouping label
 	Comment             string           `json:"comment" form:"comment"`           // Client comment
@@ -1067,6 +1068,7 @@ type ClientRecord struct {
 	ExpiryTime        int64             `json:"expiryTime" gorm:"column:expiry_time"`
 	Enable            bool              `json:"enable" gorm:"default:true"`
 	TgID              int64             `json:"tgId" gorm:"column:tg_id;index:idx_clients_tg_id"`
+	ExternalID        string            `json:"externalId" gorm:"column:external_id;default:'';index:idx_clients_external_id"`
 	Group             string            `json:"group" gorm:"column:group_name;default:'';index:idx_client_record_group"`
 	Comment           string            `json:"comment"`
 	Reset             int               `json:"reset" gorm:"default:0"`
@@ -1381,6 +1383,7 @@ func (c *Client) ToRecord() *ClientRecord {
 		ExpiryTime:        c.ExpiryTime,
 		Enable:            c.Enable,
 		TgID:              c.TgID,
+		ExternalID:        strings.TrimSpace(c.ExternalID),
 		Group:             strings.TrimSpace(c.Group),
 		Comment:           c.Comment,
 		Reset:             c.Reset,
@@ -1443,6 +1446,7 @@ func (r *ClientRecord) ToClient() *Client {
 		ExpiryTime:        r.ExpiryTime,
 		Enable:            r.Enable,
 		TgID:              r.TgID,
+		ExternalID:        r.ExternalID,
 		Group:             r.Group,
 		Comment:           r.Comment,
 		Reset:             r.Reset,
@@ -1676,6 +1680,12 @@ func MergeClientRecord(existing *ClientRecord, incoming *ClientRecord) []ClientM
 		if incomingNewer || existing.TgID == 0 {
 			keep("tgId", existing.TgID, incoming.TgID, incoming.TgID)
 			existing.TgID = incoming.TgID
+		}
+	}
+	if existing.ExternalID != incoming.ExternalID && incoming.ExternalID != "" {
+		if incomingNewer || existing.ExternalID == "" {
+			keep("externalId", existing.ExternalID, incoming.ExternalID, incoming.ExternalID)
+			existing.ExternalID = incoming.ExternalID
 		}
 	}
 	if existing.ResetWeekday != 0 || incoming.ResetWeekday != 0 {

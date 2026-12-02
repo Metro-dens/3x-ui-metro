@@ -125,6 +125,28 @@ func (s *ClientService) GetRecordsByTgID(tgId int64) ([]*model.ClientRecord, err
 	return rows, err
 }
 
+func (s *ClientService) GetRecordsByExternalID(externalId string) ([]*model.ClientRecord, error) {
+	externalId = strings.TrimSpace(externalId)
+	if externalId == "" {
+		return nil, errors.New("external_id must not be empty")
+	}
+	var rows []*model.ClientRecord
+	err := database.GetDB().Where("external_id = ?", externalId).Order("id ASC").Find(&rows).Error
+	return rows, err
+}
+
+func (s *ClientService) GetRecordByUUID(rawUUID string) (*model.ClientRecord, error) {
+	rawUUID = strings.TrimSpace(rawUUID)
+	if rawUUID == "" {
+		return nil, errors.New("uuid must not be empty")
+	}
+	row := &model.ClientRecord{}
+	if err := database.GetDB().Where("LOWER(uuid) = LOWER(?)", rawUUID).First(row).Error; err != nil {
+		return nil, err
+	}
+	return row, nil
+}
+
 func (s *ClientService) GetByID(id int) (*model.ClientRecord, error) {
 	row := &model.ClientRecord{}
 	if err := database.GetDB().Where("id = ?", id).First(row).Error; err != nil {

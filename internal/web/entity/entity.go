@@ -250,21 +250,33 @@ type AllSetting struct {
 	LdapDefaultLimitIP     int    `json:"ldapDefaultLimitIP" form:"ldapDefaultLimitIP" validate:"gte=0"`
 
 	WarpUpdateInterval int `json:"warpUpdateInterval" form:"warpUpdateInterval" validate:"gte=0"`
+
+	PublicQuotaApiEnable            bool   `json:"publicQuotaApiEnable" form:"publicQuotaApiEnable"`
+	ClientWebhookEnable             bool   `json:"clientWebhookEnable" form:"clientWebhookEnable"`
+	ClientWebhookURI                string `json:"clientWebhookURI" form:"clientWebhookURI"`
+	ClientWebhookSecret             string `json:"clientWebhookSecret" form:"clientWebhookSecret"`
+	ClientWebhookExpiryWarnHours    string `json:"clientWebhookExpiryWarnHours" form:"clientWebhookExpiryWarnHours"`
+	ClientWebhookTrafficWarnPercent int    `json:"clientWebhookTrafficWarnPercent" form:"clientWebhookTrafficWarnPercent" validate:"gte=0,lte=100"`
+	TrialAutoPurgeEnable            bool   `json:"trialAutoPurgeEnable" form:"trialAutoPurgeEnable"`
+	TrialAutoPurgeGroup             string `json:"trialAutoPurgeGroup" form:"trialAutoPurgeGroup"`
+	TrialAutoPurgeGraceMinutes      int    `json:"trialAutoPurgeGraceMinutes" form:"trialAutoPurgeGraceMinutes" validate:"gte=0,lte=10080"`
+	MvConfigSeed                    string `json:"mvConfigSeed" form:"mvConfigSeed"`
 }
 
 type AllSettingView struct {
 	AllSetting
 
-	HasTgBotToken       bool `json:"hasTgBotToken"`
-	HasTwoFactorToken   bool `json:"hasTwoFactorToken"`
-	HasLdapPassword     bool `json:"hasLdapPassword"`
-	HasApiToken         bool `json:"hasApiToken"`
-	HasWarpSecret       bool `json:"hasWarpSecret"`
-	HasNordSecret       bool `json:"hasNordSecret"`
-	HasSmtpPassword     bool `json:"hasSmtpPassword"`
-	HasDiscordBotToken  bool `json:"hasDiscordBotToken"`
-	HasWechatWebhookURL bool `json:"hasWechatWebhookURL"`
-	HasWechatToken      bool `json:"hasWechatToken"`
+	HasTgBotToken          bool `json:"hasTgBotToken"`
+	HasTwoFactorToken      bool `json:"hasTwoFactorToken"`
+	HasLdapPassword        bool `json:"hasLdapPassword"`
+	HasApiToken            bool `json:"hasApiToken"`
+	HasWarpSecret          bool `json:"hasWarpSecret"`
+	HasNordSecret          bool `json:"hasNordSecret"`
+	HasSmtpPassword        bool `json:"hasSmtpPassword"`
+	HasDiscordBotToken     bool `json:"hasDiscordBotToken"`
+	HasWechatWebhookURL    bool `json:"hasWechatWebhookURL"`
+	HasWechatToken         bool `json:"hasWechatToken"`
+	HasClientWebhookSecret bool `json:"hasClientWebhookSecret"`
 }
 
 func pathHasForbiddenChar(s string) bool {

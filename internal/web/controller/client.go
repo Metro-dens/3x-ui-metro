@@ -59,16 +59,19 @@ func (a *ClientController) initRouter(g *gin.RouterGroup) {
 	g.GET("/get/:email", a.get)
 	g.GET("/get/subId/:subId", a.getBySubId)
 	g.GET("/get/tgId/:tgId", a.getByTgId)
+	g.GET("/get/externalId/:externalId", a.getByExternalId)
 	g.GET("/traffic/:email", a.getTrafficByEmail)
 	g.GET("/usageHistory/:email", a.getUsageHistory)
 	g.GET("/subLinks/:subId", a.getSubLinks)
 	g.GET("/links/:email", a.getClientLinks)
+	g.GET("/mvConfig/:email", a.getMvConfig)
 	g.POST("/happLink/:id", a.generateHappLink)
 
 	g.POST("/add", a.create)
 	g.POST("/renewalPreview", a.renewalPreview)
 	g.POST("/update", a.update)
 	g.POST("/update/:email", a.update)
+	g.POST("/extend/:email", a.extend)
 	g.POST("/del", a.delete)
 	g.POST("/del/:email", a.delete)
 	g.POST("/:email/attach", a.attach)
@@ -284,6 +287,9 @@ func (a *ClientController) create(c *gin.Context) {
 		jsonMsgObj(c, I18nWeb(c, "somethingWentWrong"), clientSvc.NodeApplyResponse(), err)
 		return
 	}
+	if rec, rErr := a.clientService.GetRecordByEmail(nil, payload.Client.Email); rErr == nil && rec != nil {
+		service.EmitClientWebhookAsync(service.ClientEventCreated, rec, nil)
+	}
 	jsonMsgObj(c, I18nWeb(c, "pages.inbounds.toasts.inboundClientAddSuccess"), clientSvc.NodeApplyResponse(), nil)
 }
 
@@ -322,6 +328,7 @@ func (a *ClientController) delete(c *gin.Context) {
 	if !ok {
 		return
 	}
+	existingRec, _ := a.clientService.GetRecordByEmail(nil, email)
 	keepTraffic := c.Query("keepTraffic") == "1"
 	clientSvc := a.clientService.TrackNodeApplies()
 	needRestart, err := clientSvc.DeleteByEmail(&a.inboundService, email, keepTraffic)
@@ -338,6 +345,9 @@ func (a *ClientController) delete(c *gin.Context) {
 	if err != nil {
 		jsonMsgObj(c, I18nWeb(c, "somethingWentWrong"), clientSvc.NodeApplyResponse(), err)
 		return
+	}
+	if existingRec != nil {
+		service.EmitClientWebhookAsync(service.ClientEventDeleted, existingRec, nil)
 	}
 	jsonMsgObj(c, I18nWeb(c, "pages.inbounds.toasts.inboundClientDeleteSuccess"), clientSvc.NodeApplyResponse(), nil)
 }
