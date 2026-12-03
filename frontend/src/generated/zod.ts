@@ -19,6 +19,8 @@ export const ProtocolSchema = z.string();
 export type Protocol = z.infer<typeof ProtocolSchema>;
 
 export const AllSettingSchema = z.object({
+  botHubSecret: z.string(),
+  botHubURL: z.string(),
   clientWebhookEnable: z.boolean(),
   clientWebhookExpiryWarnHours: z.string(),
   clientWebhookSecret: z.string(),
@@ -236,6 +238,8 @@ export const AllSettingSchema = z.object({
 export type AllSetting = z.infer<typeof AllSettingSchema>;
 
 export const AllSettingViewSchema = z.object({
+  botHubSecret: z.string(),
+  botHubURL: z.string(),
   clientWebhookEnable: z.boolean(),
   clientWebhookExpiryWarnHours: z.string(),
   clientWebhookSecret: z.string(),
@@ -259,6 +263,7 @@ export const AllSettingViewSchema = z.object({
   externalTrafficInformURI: z.string(),
   happLinkEnable: z.boolean(),
   hasApiToken: z.boolean(),
+  hasBotHubSecret: z.boolean(),
   hasClientWebhookSecret: z.boolean(),
   hasDiscordBotToken: z.boolean(),
   hasLdapPassword: z.boolean(),

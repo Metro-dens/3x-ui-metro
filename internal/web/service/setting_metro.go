@@ -39,3 +39,11 @@ func (s *SettingService) GetTrialAutoPurgeGraceMinutes() (int, error) {
 func (s *SettingService) GetMvConfigSeed() (string, error) {
 	return s.getString("mvConfigSeed")
 }
+
+func (s *SettingService) GetBotHubURL() (string, error) {
+	return s.getString("botHubURL")
+}
+
+func (s *SettingService) GetBotHubSecret() (string, error) {
+	return s.getString("botHubSecret")
+}

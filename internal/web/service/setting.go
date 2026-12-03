@@ -237,6 +237,8 @@ var defaultValueMap = map[string]string{
 	"trialAutoPurgeGroup":             "trial",
 	"trialAutoPurgeGraceMinutes":      "30",
 	"mvConfigSeed":                    "MetroDens::MetroVPN::SealedConfig::2026",
+	"botHubURL":                       "http://127.0.0.1:8090",
+	"botHubSecret":                    "",
 
 	"restartXrayOnClientDisable": "true",
 
@@ -417,6 +419,7 @@ func (s *SettingService) GetAllSettingView() (*entity.AllSettingView, error) {
 	view.HasWechatWebhookURL = secretConfigured(allSetting.WechatWebhookURL)
 	view.HasWechatToken = secretConfigured(allSetting.WechatToken)
 	view.HasClientWebhookSecret = secretConfigured(allSetting.ClientWebhookSecret)
+	view.HasBotHubSecret = secretConfigured(allSetting.BotHubSecret)
 	var apiTokenCount int64
 	if err := database.GetDB().Model(model.ApiToken{}).Where("enabled = ?", true).Count(&apiTokenCount).Error; err == nil {
 		view.HasApiToken = apiTokenCount > 0
@@ -429,6 +432,7 @@ func (s *SettingService) GetAllSettingView() (*entity.AllSettingView, error) {
 	view.WechatWebhookURL = ""
 	view.WechatToken = ""
 	view.ClientWebhookSecret = ""
+	view.BotHubSecret = ""
 	return view, nil
 }
 
@@ -1787,6 +1791,7 @@ type SecretClears struct {
 	WechatWebhookURL    bool
 	WechatToken         bool
 	ClientWebhookSecret bool
+	BotHubSecret        bool
 }
 
 func (s *SettingService) UpdateAllSetting(allSetting *entity.AllSetting, clears SecretClears) error {
@@ -2005,6 +2010,13 @@ func (s *SettingService) preserveRedactedSecrets(allSetting *entity.AllSetting, 
 			return err
 		}
 		allSetting.ClientWebhookSecret = value
+	}
+	if !clears.BotHubSecret && strings.TrimSpace(allSetting.BotHubSecret) == "" {
+		value, err := s.GetBotHubSecret()
+		if err != nil {
+			return err
+		}
+		allSetting.BotHubSecret = value
 	}
 	return nil
 }
@@ -2226,6 +2238,7 @@ var factoryDefaultSecretKeys = map[string]bool{
 	"wechatWebhookURL":    true,
 	"wechatToken":         true,
 	"clientWebhookSecret": true,
+	"botHubSecret":        true,
 }
 
 /*

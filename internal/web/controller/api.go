@@ -253,6 +253,9 @@ func (a *APIController) initRouter(g *gin.RouterGroup, router http.Handler) {
 	// REALITY watch — spare targets and automatic replacement per REALITY inbound
 	NewRealityWatchController(api.Group("/realityWatch"))
 
+	// Bot Hub — authenticated reverse proxy to local MetroVpnAdminPanel
+	NewBotHubController(api)
+
 	// Extra routes
 	api.POST("/backuptotgbot", a.BackuptoTgbot)
 	api.POST(mcp.Path, a.requireMCPEnabled, gin.WrapH(mcp.NewHandler(router)))

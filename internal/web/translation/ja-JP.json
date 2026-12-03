@@ -130,7 +130,8 @@
     "themeLight": "ライト",
     "themeDark": "ダーク",
     "themeUltraDark": "ウルトラダーク",
-    "themeSystem": "システム"
+    "themeSystem": "システム",
+    "botHub": "Bot Hub"
   },
   "pages": {
     "login": {
@@ -2688,6 +2689,11 @@
         "badVlessRoute": "0〜65535 の単一の数値を入力してください"
       },
       "dragToReorder": "ドラッグして {name} を並べ替え"
+    },
+    "botHub": {
+      "subtitle": "Unified Telegram & WhatsApp bot workflows, pending orders, broadcasts, schedules, templates, catalog, and webhook reminders.",
+      "connectionWarning": "Bot Hub backend needs connection settings",
+      "openSettings": "Configure Connection"
     }
   },
   "tgbot": {

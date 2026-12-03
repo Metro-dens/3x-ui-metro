@@ -7,6 +7,8 @@ export type ProcessState = string;
 export type Protocol = string;
 
 export interface AllSetting {
+  botHubSecret: string;
+  botHubURL: string;
   clientWebhookEnable: boolean;
   clientWebhookExpiryWarnHours: string;
   clientWebhookSecret: string;
@@ -223,6 +225,8 @@ export interface AllSetting {
 }
 
 export interface AllSettingView {
+  botHubSecret: string;
+  botHubURL: string;
   clientWebhookEnable: boolean;
   clientWebhookExpiryWarnHours: string;
   clientWebhookSecret: string;
@@ -246,6 +250,7 @@ export interface AllSettingView {
   externalTrafficInformURI: string;
   happLinkEnable: boolean;
   hasApiToken: boolean;
+  hasBotHubSecret: boolean;
   hasClientWebhookSecret: boolean;
   hasDiscordBotToken: boolean;
   hasLdapPassword: boolean;

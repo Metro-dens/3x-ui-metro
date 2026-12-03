@@ -44,6 +44,7 @@ type updateSettingForm struct {
 	ClearWechatWebhookURL    bool   `json:"clearWechatWebhookURL" form:"clearWechatWebhookURL"`
 	ClearWechatToken         bool   `json:"clearWechatToken" form:"clearWechatToken"`
 	ClearClientWebhookSecret bool   `json:"clearClientWebhookSecret" form:"clearClientWebhookSecret"`
+	ClearBotHubSecret        bool   `json:"clearBotHubSecret" form:"clearBotHubSecret"`
 }
 
 type validateRegexForm struct {
@@ -165,6 +166,7 @@ func (a *SettingController) updateSetting(c *gin.Context) {
 		WechatWebhookURL:    form.ClearWechatWebhookURL,
 		WechatToken:         form.ClearWechatToken,
 		ClientWebhookSecret: form.ClearClientWebhookSecret,
+		BotHubSecret:        form.ClearBotHubSecret,
 	})
 	if err == nil && twoFactorErr == nil && !oldTwoFactor && allSetting.TwoFactorEnable {
 		if bumpErr := a.userService.BumpLoginEpoch(); bumpErr != nil {

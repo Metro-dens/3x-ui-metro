@@ -28,6 +28,12 @@
     "schemas": {
       "AllSetting": {
         "properties": {
+          "botHubSecret": {
+            "type": "string"
+          },
+          "botHubURL": {
+            "type": "string"
+          },
           "clientWebhookEnable": {
             "type": "boolean"
           },
@@ -732,6 +738,8 @@
           }
         },
         "required": [
+          "botHubSecret",
+          "botHubURL",
           "clientWebhookEnable",
           "clientWebhookExpiryWarnHours",
           "clientWebhookSecret",
@@ -949,6 +957,12 @@
       },
       "AllSettingView": {
         "properties": {
+          "botHubSecret": {
+            "type": "string"
+          },
+          "botHubURL": {
+            "type": "string"
+          },
           "clientWebhookEnable": {
             "type": "boolean"
           },
@@ -1024,6 +1038,9 @@
             "type": "boolean"
           },
           "hasApiToken": {
+            "type": "boolean"
+          },
+          "hasBotHubSecret": {
             "type": "boolean"
           },
           "hasClientWebhookSecret": {
@@ -1686,6 +1703,8 @@
           }
         },
         "required": [
+          "botHubSecret",
+          "botHubURL",
           "clientWebhookEnable",
           "clientWebhookExpiryWarnHours",
           "clientWebhookSecret",
@@ -1709,6 +1728,7 @@
           "externalTrafficInformURI",
           "happLinkEnable",
           "hasApiToken",
+          "hasBotHubSecret",
           "hasClientWebhookSecret",
           "hasDiscordBotToken",
           "hasLdapPassword",
@@ -6856,6 +6876,10 @@
     {
       "name": "Settings",
       "description": "Panel configuration and user credentials. All endpoints live under /panel/api/setting and require a logged-in session or Bearer token."
+    },
+    {
+      "name": "Bot Hub Proxy",
+      "description": "Authenticated reverse proxy to the local MetroVpnAdminPanel service (configured via botHubURL and botHubSecret), powering the unified Bot Hub UI inside 3x-ui-metro."
     },
     {
       "name": "API Tokens",
@@ -17813,6 +17837,120 @@
         ],
         "summary": "Return the built-in default Xray JSON config template that ships with this panel version.",
         "operationId": "get_panel_api_setting_getDefaultJsonConfig",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/bot-hub/*path": {
+      "get": {
+        "tags": [
+          "Bot Hub Proxy"
+        ],
+        "summary": "Proxy GET requests to {botHubURL}/api{path} with X-BotHub-Secret.",
+        "operationId": "get_panel_api_bot_hub_path",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Bot Hub Proxy"
+        ],
+        "summary": "Proxy POST requests (including media/banner uploads) to {botHubURL}/api{path}.",
+        "operationId": "post_panel_api_bot_hub_path",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Bot Hub Proxy"
+        ],
+        "summary": "Proxy PUT requests to {botHubURL}/api{path}.",
+        "operationId": "put_panel_api_bot_hub_path",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Bot Hub Proxy"
+        ],
+        "summary": "Proxy DELETE requests to {botHubURL}/api{path}.",
+        "operationId": "delete_panel_api_bot_hub_path",
         "responses": {
           "200": {
             "description": "Successful response",
