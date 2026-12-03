@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   Button,
   Card,
@@ -28,7 +28,7 @@ import {
 
 import {
   botHubFetch,
-  formatHubBytes,
+  formatHubTime,
   formatHubUptime,
   type BotServiceStatus,
   type OrderRecord,
@@ -39,11 +39,12 @@ interface BotOverviewTabProps {
   onError?: (err: string | null) => void;
 }
 
-const MODE_COLORS: Record<string, string> = {
-  online: 'green',
-  hold: 'gold',
-  offline: 'red',
-};
+function renderModeTag(mode?: string) {
+  const m = (mode || 'offline').toLowerCase();
+  if (m === 'online') return <Tag color="green">Online</Tag>;
+  if (m === 'hold') return <Tag color="gold">On Hold</Tag>;
+  return <Tag color="red">Offline</Tag>;
+}
 
 export default function BotOverviewTab({ onError }: BotOverviewTabProps) {
   const [overview, setOverview] = useState<OverviewData | null>(null);
@@ -51,16 +52,12 @@ export default function BotOverviewTab({ onError }: BotOverviewTabProps) {
   const [loading, setLoading] = useState(true);
   const [orderFilter, setOrderFilter] = useState<string>('all');
   const [busyAction, setBusyAction] = useState<string>('');
-  const [logModal, setLogModal] = useState<{ open: boolean; bot: string; lines: string }>({
-    open: false,
-    bot: '',
-    lines: '',
-  });
-  const [holdModal, setHoldModal] = useState<{
-    open: boolean;
-    bot: 'telegram' | 'whatsapp';
-    text: string;
-  }>({ open: false, bot: 'telegram', text: '' });
+
+  const [holdDrafts, setHoldDrafts] = useState<{ telegram?: string; whatsapp?: string }>({});
+  const [logBot, setLogBot] = useState<'telegram' | 'whatsapp'>('telegram');
+  const [logLines, setLogLines] = useState<string[]>([]);
+  const [loadingLogs, setLoadingLogs] = useState(true);
+
   const [rejectModal, setRejectModal] = useState<{
     open: boolean;
     order: OrderRecord | null;
@@ -70,9 +67,14 @@ export default function BotOverviewTab({ onError }: BotOverviewTabProps) {
   const fetchOverviewAndOrders = useCallback(async () => {
     const [ov, ord] = await Promise.all([
       botHubFetch<OverviewData>('/overview'),
-      botHubFetch<{ orders?: OrderRecord[] }>('/orders?limit=100'),
+      botHubFetch<{ orders?: OrderRecord[] }>('/orders?limit=25'),
     ]);
-    return { ov, ordList: ord.orders ?? ov.recent_orders ?? [] };
+    return { ov, ordList: ord.orders ?? [] };
+  }, []);
+
+  const fetchLogs = useCallback(async (bot: 'telegram' | 'whatsapp') => {
+    const res = await botHubFetch<{ lines?: string[] }>(`/bots/${bot}/logs?lines=80`);
+    return res.lines ?? [];
   }, []);
 
   const loadData = useCallback(async () => {
@@ -88,6 +90,22 @@ export default function BotOverviewTab({ onError }: BotOverviewTabProps) {
       setLoading(false);
     }
   }, [fetchOverviewAndOrders, onError]);
+
+  const loadLogs = useCallback(
+    async (bot: 'telegram' | 'whatsapp') => {
+      setLoadingLogs(true);
+      try {
+        setLogLines(await fetchLogs(bot));
+      } catch (err) {
+        setLogLines([
+          `Error loading logs: ${err instanceof Error ? err.message : 'Unknown error'}`,
+        ]);
+      } finally {
+        setLoadingLogs(false);
+      }
+    },
+    [fetchLogs],
+  );
 
   useEffect(() => {
     let active = true;
@@ -110,19 +128,48 @@ export default function BotOverviewTab({ onError }: BotOverviewTabProps) {
     };
   }, [fetchOverviewAndOrders, onError]);
 
+  useEffect(() => {
+    let active = true;
+    void fetchLogs(logBot)
+      .then((lines) => {
+        if (active) setLogLines(lines);
+      })
+      .catch((err: unknown) => {
+        if (active) {
+          setLogLines([
+            `Error loading logs: ${err instanceof Error ? err.message : 'Unknown error'}`,
+          ]);
+        }
+      })
+      .finally(() => {
+        if (active) setLoadingLogs(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [fetchLogs, logBot]);
+
+  const tgHoldValue = holdDrafts.telegram ?? overview?.telegram?.hold_message ?? '';
+  const waHoldValue = holdDrafts.whatsapp ?? overview?.whatsapp?.hold_message ?? '';
+
   const controlBot = async (
     bot: 'telegram' | 'whatsapp',
     action: 'online' | 'hold' | 'offline' | 'restart',
-    holdMessage?: string,
   ) => {
     setBusyAction(`${bot}:${action}`);
     try {
+      const holdMsg = bot === 'telegram' ? tgHoldValue : waHoldValue;
       await botHubFetch(`/bots/${bot}/control`, {
         method: 'POST',
-        body: JSON.stringify({ action, hold_message: holdMessage }),
+        body: JSON.stringify({
+          action,
+          hold_message: action === 'hold' ? holdMsg : undefined,
+        }),
       });
-      void message.success(`${bot.toUpperCase()} -> ${action}`);
-      await loadData();
+      void message.success(
+        `${bot === 'telegram' ? 'Telegram' : 'WhatsApp'} bot switched to ${action.toUpperCase()}`,
+      );
+      await Promise.all([loadData(), loadLogs(bot)]);
     } catch (err) {
       void message.error(err instanceof Error ? err.message : 'Bot control failed');
     } finally {
@@ -130,28 +177,16 @@ export default function BotOverviewTab({ onError }: BotOverviewTabProps) {
     }
   };
 
-  const openLogs = async (bot: 'telegram' | 'whatsapp') => {
-    setLogModal({ open: true, bot, lines: 'Loading logs...' });
-    try {
-      const res = await botHubFetch<{ logs?: string }>(`/bots/${bot}/logs?lines=120`);
-      setLogModal({ open: true, bot, lines: res.logs || '(no logs)' });
-    } catch (err) {
-      setLogModal({
-        open: true,
-        bot,
-        lines: err instanceof Error ? err.message : 'Failed to fetch logs',
-      });
-    }
-  };
-
   const approveOrder = async (order: OrderRecord) => {
-    setBusyAction(`approve:${order.bot}:${order.order_id}`);
+    setBusyAction(`approve:${order.platform}:${order.order_id}`);
     try {
-      await botHubFetch(`/orders/${order.bot}/${encodeURIComponent(order.order_id)}/approve`, {
-        method: 'POST',
-        body: JSON.stringify({}),
-      });
-      void message.success(`Approved ${order.order_id}`);
+      const res = await botHubFetch<{ order_type?: string; xui_email?: string }>(
+        `/orders/${encodeURIComponent(order.platform)}/${encodeURIComponent(order.order_id)}/approve`,
+        { method: 'POST' },
+      );
+      void message.success(
+        `Approved ${order.order_id} (${res.order_type === 'renew' ? 'Renewed' : 'Provisioned'} ${res.xui_email || ''})`,
+      );
       await loadData();
     } catch (err) {
       void message.error(err instanceof Error ? err.message : 'Order approval failed');
@@ -163,13 +198,16 @@ export default function BotOverviewTab({ onError }: BotOverviewTabProps) {
   const rejectOrder = async () => {
     if (!rejectModal.order) return;
     const target = rejectModal.order;
-    setBusyAction(`reject:${target.bot}:${target.order_id}`);
+    setBusyAction(`reject:${target.platform}:${target.order_id}`);
     try {
-      await botHubFetch(`/orders/${target.bot}/${encodeURIComponent(target.order_id)}/reject`, {
-        method: 'POST',
-        body: JSON.stringify({ reason: rejectModal.reason }),
-      });
-      void message.success(`Rejected ${target.order_id}`);
+      await botHubFetch(
+        `/orders/${encodeURIComponent(target.platform)}/${encodeURIComponent(target.order_id)}/reject`,
+        {
+          method: 'POST',
+          body: JSON.stringify({ reason: rejectModal.reason.trim() }),
+        },
+      );
+      void message.success(`Rejected ${target.order_id} and notified customer`);
       setRejectModal({ open: false, order: null, reason: '' });
       await loadData();
     } catch (err) {
@@ -179,10 +217,10 @@ export default function BotOverviewTab({ onError }: BotOverviewTabProps) {
     }
   };
 
-  const filteredOrders = useMemo(() => {
-    if (orderFilter === 'all') return orders;
-    return orders.filter((o) => (o.status || '').toLowerCase() === orderFilter);
-  }, [orders, orderFilter]);
+  const filteredOrders =
+    orderFilter === 'all'
+      ? orders
+      : orders.filter((o) => (o.status || '').toLowerCase() === orderFilter);
 
   const orderColumns: TableColumnsType<OrderRecord> = [
     {
@@ -190,28 +228,30 @@ export default function BotOverviewTab({ onError }: BotOverviewTabProps) {
       dataIndex: 'order_id',
       key: 'order_id',
       render: (id: string, row) => (
-        <Space size={6}>
-          <Tag color={row.bot === 'telegram' ? 'blue' : 'green'}>
-            {row.bot === 'telegram' ? 'TG' : 'WA'}
-          </Tag>
+        <Space direction="vertical" size={2}>
           <Typography.Text code>{id}</Typography.Text>
           {row.order_type === 'renew' && <Tag color="purple">Renew</Tag>}
         </Space>
       ),
     },
     {
-      title: 'Customer',
-      key: 'customer',
-      render: (_, row) => row.username || row.phone || String(row.user_id || '—'),
+      title: 'Bot',
+      dataIndex: 'platform',
+      key: 'platform',
+      render: (p: string) => (
+        <Tag color={p === 'telegram' ? 'blue' : 'green'}>{p === 'telegram' ? 'TG' : 'WA'}</Tag>
+      ),
     },
     {
-      title: 'Package / Plan',
+      title: 'Plan & Customer',
       key: 'plan',
       render: (_, row) => (
-        <span>
-          {row.package_name || '—'}
-          {row.plan_label ? ` · ${row.plan_label}` : ''}
-        </span>
+        <div>
+          <div>{row.plan || row.package || '—'}</div>
+          <Typography.Text type="secondary" style={{ fontSize: 11.5 }}>
+            {row.customer || '—'}
+          </Typography.Text>
+        </div>
       ),
     },
     {
@@ -220,9 +260,19 @@ export default function BotOverviewTab({ onError }: BotOverviewTabProps) {
       key: 'status',
       render: (st: string) => {
         const lower = (st || '').toLowerCase();
-        const color = lower === 'approved' ? 'green' : lower === 'rejected' ? 'red' : 'gold';
+        const color = lower === 'approved' ? 'green' : lower === 'pending' ? 'gold' : 'red';
         return <Tag color={color}>{st || 'pending'}</Tag>;
       },
+    },
+    {
+      title: 'Time',
+      dataIndex: 'created_at',
+      key: 'created_at',
+      render: (ts?: number) => (
+        <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+          {formatHubTime(ts)}
+        </Typography.Text>
+      ),
     },
     {
       title: 'Actions',
@@ -230,7 +280,7 @@ export default function BotOverviewTab({ onError }: BotOverviewTabProps) {
       render: (_, row) => {
         if ((row.status || '').toLowerCase() !== 'pending') {
           return (
-            <Typography.Text type="secondary">
+            <Typography.Text type="secondary" style={{ fontSize: 11.5 }}>
               {row.xui_email || row.email || row.target_email || '—'}
             </Typography.Text>
           );
@@ -250,7 +300,7 @@ export default function BotOverviewTab({ onError }: BotOverviewTabProps) {
                 type="primary"
                 size="small"
                 icon={<CheckOutlined aria-hidden />}
-                loading={busyAction === `approve:${row.bot}:${row.order_id}`}
+                loading={busyAction === `approve:${row.platform}:${row.order_id}`}
               >
                 Approve
               </Button>
@@ -270,46 +320,60 @@ export default function BotOverviewTab({ onError }: BotOverviewTabProps) {
   ];
 
   const renderBotCard = (
-    title: string,
+    label: string,
     bot: 'telegram' | 'whatsapp',
     status?: BotServiceStatus,
   ) => {
-    const mode = (status?.mode || (status?.active ? 'online' : 'offline')).toLowerCase();
+    const holdVal = bot === 'telegram' ? tgHoldValue : waHoldValue;
     return (
       <Card
-        title={title}
-        extra={<Tag color={MODE_COLORS[mode] || 'default'}>{mode.toUpperCase()}</Tag>}
         size="small"
+        title={
+          <Space size={8}>
+            <Tag color={bot === 'telegram' ? 'blue' : 'green'}>{label}</Tag>
+            <span>{status?.bot_name || ''}</span>
+          </Space>
+        }
+        extra={renderModeTag(status?.mode)}
       >
         <Space direction="vertical" style={{ width: '100%' }} size={12}>
-          <Row gutter={12}>
-            <Col span={8}>
-              <Statistic title="Uptime" value={formatHubUptime(status?.uptime_seconds)} />
-            </Col>
-            <Col span={8}>
-              <Statistic title="RAM" value={formatHubBytes(status?.memory_bytes)} />
-            </Col>
-            <Col span={8}>
-              <Statistic
-                title={bot === 'whatsapp' ? 'Bridge' : 'State'}
-                value={
-                  bot === 'whatsapp'
-                    ? status?.bridge_connected
-                      ? 'Paired'
-                      : 'Disconnected'
-                    : status?.active
-                      ? 'Active'
-                      : 'Stopped'
-                }
-              />
-            </Col>
-          </Row>
+          <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+            {status?.service_name || '—'} · PID {status?.pid || '—'} · Up{' '}
+            {formatHubUptime(status?.uptime_seconds)} ·{' '}
+            {status?.memory_mb ? `${status.memory_mb} MB` : '—'}
+          </Typography.Text>
+
+          {bot === 'whatsapp' && status?.wa_bridge && (
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                padding: '6px 10px',
+                borderRadius: 8,
+                border: '1px solid rgba(128,128,128,0.25)',
+                fontSize: 12.5,
+              }}
+            >
+              <span>
+                Baileys Socket:{' '}
+                <Tag color={status.wa_bridge.connected ? 'green' : 'gold'}>
+                  {status.wa_bridge.connected
+                    ? 'Connected'
+                    : status.wa_bridge.status || 'Unreachable'}
+                </Tag>
+              </span>
+              <Typography.Text type="secondary">+{status.bot_number || '—'}</Typography.Text>
+            </div>
+          )}
+
           <Space wrap size={6}>
             <Button
               size="small"
-              type={mode === 'online' ? 'primary' : 'default'}
+              type={status?.mode === 'online' ? 'primary' : 'default'}
               icon={<PlayCircleOutlined aria-hidden />}
               loading={busyAction === `${bot}:online`}
+              disabled={Boolean(busyAction)}
               onClick={() => void controlBot(bot, 'online')}
             >
               Online
@@ -318,15 +382,17 @@ export default function BotOverviewTab({ onError }: BotOverviewTabProps) {
               size="small"
               icon={<PauseCircleOutlined aria-hidden />}
               loading={busyAction === `${bot}:hold`}
-              onClick={() => setHoldModal({ open: true, bot, text: status?.hold_message || '' })}
+              disabled={Boolean(busyAction)}
+              onClick={() => void controlBot(bot, 'hold')}
             >
-              Hold
+              Put On Hold
             </Button>
             <Button
               size="small"
               danger
               icon={<PoweroffOutlined aria-hidden />}
               loading={busyAction === `${bot}:offline`}
+              disabled={Boolean(busyAction)}
               onClick={() => void controlBot(bot, 'offline')}
             >
               Offline
@@ -335,122 +401,182 @@ export default function BotOverviewTab({ onError }: BotOverviewTabProps) {
               size="small"
               icon={<ReloadOutlined aria-hidden />}
               loading={busyAction === `${bot}:restart`}
+              disabled={Boolean(busyAction)}
               onClick={() => void controlBot(bot, 'restart')}
             >
               Restart
             </Button>
-            <Button
-              size="small"
-              icon={<CodeOutlined aria-hidden />}
-              onClick={() => void openLogs(bot)}
-            >
-              Logs
-            </Button>
           </Space>
+
+          <div>
+            <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+              On-Hold / Maintenance Auto-Reply Message
+            </Typography.Text>
+            <Input.TextArea
+              aria-label={`${label} on-hold message`}
+              rows={3}
+              style={{ marginTop: 4 }}
+              value={holdVal}
+              onChange={(e) => setHoldDrafts((prev) => ({ ...prev, [bot]: e.target.value }))}
+              placeholder="Message sent to customers while bot is On Hold..."
+            />
+            <Typography.Text type="secondary" style={{ fontSize: 11.5 }}>
+              When On Hold, the bot stays connected (admin &amp; broadcast still work) while
+              customers get this notice.
+            </Typography.Text>
+          </div>
         </Space>
       </Card>
     );
   };
 
+  const stats = overview?.stats;
+  const xui = overview?.xui;
+
   return (
     <Space direction="vertical" style={{ width: '100%' }} size={16}>
-      <Row gutter={[16, 16]}>
-        <Col xs={24} lg={12}>
-          {renderBotCard('Telegram Bot (MetroVpnTBot)', 'telegram', overview?.telegram)}
-        </Col>
-        <Col xs={24} lg={12}>
-          {renderBotCard('WhatsApp Bot (MetroVpnWABot)', 'whatsapp', overview?.whatsapp)}
-        </Col>
-      </Row>
+      <Space style={{ justifyContent: 'space-between', width: '100%' }} wrap>
+        <Typography.Text type="secondary">
+          Live power control, On-Hold mode, service health, logs, and recent orders across both
+          bots.
+        </Typography.Text>
+        <Button
+          size="small"
+          icon={<ReloadOutlined aria-hidden />}
+          loading={loading}
+          onClick={() => {
+            void loadData();
+            void loadLogs(logBot);
+          }}
+        >
+          Refresh Live Status
+        </Button>
+      </Space>
 
       <Row gutter={[12, 12]}>
         <Col xs={12} sm={6}>
           <Card size="small">
-            <Statistic title="TG Users" value={overview?.counts?.telegram_users ?? 0} />
+            <Statistic title="Total Clients" value={stats?.total_clients ?? 0} />
+            <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+              TG: {stats?.telegram_clients ?? 0} · WA: {stats?.whatsapp_clients ?? 0}
+            </Typography.Text>
           </Card>
         </Col>
         <Col xs={12} sm={6}>
           <Card size="small">
-            <Statistic title="WA Users" value={overview?.counts?.whatsapp_users ?? 0} />
+            <Statistic title="Active Schedules" value={stats?.active_schedules ?? 0} />
+            <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+              {stats?.daily_automations ?? 0} automatic daily senders
+            </Typography.Text>
           </Card>
         </Col>
         <Col xs={12} sm={6}>
           <Card size="small">
-            <Statistic title="Pending Orders" value={overview?.counts?.pending_orders ?? 0} />
+            <Statistic title="Pending Orders" value={stats?.pending_orders ?? 0} />
+            <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+              {stats?.recent_approved_orders ?? 0} recent approved
+            </Typography.Text>
           </Card>
         </Col>
         <Col xs={12} sm={6}>
           <Card size="small">
-            <Statistic title="Scheduled Jobs" value={overview?.counts?.scheduled_jobs ?? 0} />
+            <Typography.Text type="secondary" style={{ fontSize: 13 }}>
+              Xray / 3x-ui Core
+            </Typography.Text>
+            <div style={{ margin: '8px 0' }}>
+              {renderModeTag(xui?.online ? 'online' : 'offline')}
+            </div>
+            <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+              Service: {xui?.service_name || 'x-ui'}
+            </Typography.Text>
           </Card>
         </Col>
       </Row>
 
-      <Card
-        title="Orders (Telegram & WhatsApp)"
-        size="small"
-        extra={
-          <Space>
-            <Segmented
-              size="small"
-              value={orderFilter}
-              onChange={(val) => setOrderFilter(String(val))}
-              options={[
-                { label: 'All', value: 'all' },
-                { label: 'Pending', value: 'pending' },
-                { label: 'Approved', value: 'approved' },
-                { label: 'Rejected', value: 'rejected' },
-              ]}
-            />
-            <Button
-              size="small"
-              icon={<ReloadOutlined aria-hidden />}
+      <Row gutter={[16, 16]}>
+        <Col xs={24} lg={12}>
+          {renderBotCard('Telegram Bot', 'telegram', overview?.telegram)}
+        </Col>
+        <Col xs={24} lg={12}>
+          {renderBotCard('WhatsApp Bot', 'whatsapp', overview?.whatsapp)}
+        </Col>
+      </Row>
+
+      <Row gutter={[16, 16]}>
+        <Col xs={24} xl={11}>
+          <Card
+            size="small"
+            title={
+              <Space size={6}>
+                <CodeOutlined aria-hidden /> Live Service Logs
+              </Space>
+            }
+            extra={
+              <Space size={6}>
+                <Segmented
+                  size="small"
+                  value={logBot}
+                  onChange={(v) => setLogBot(v as 'telegram' | 'whatsapp')}
+                  options={[
+                    { label: 'Telegram', value: 'telegram' },
+                    { label: 'WhatsApp', value: 'whatsapp' },
+                  ]}
+                />
+                <Button
+                  size="small"
+                  aria-label="Refresh service logs"
+                  icon={<ReloadOutlined aria-hidden />}
+                  loading={loadingLogs}
+                  onClick={() => void loadLogs(logBot)}
+                />
+              </Space>
+            }
+          >
+            <pre className="bot-hub-log-pre">
+              {logLines.length > 0 ? logLines.join('\n') : 'No log entries yet.'}
+            </pre>
+          </Card>
+        </Col>
+
+        <Col xs={24} xl={13}>
+          <Card
+            title={`Recent Orders (${orders.length} latest)`}
+            size="small"
+            extra={
+              <Space>
+                <Segmented
+                  size="small"
+                  value={orderFilter}
+                  onChange={(val) => setOrderFilter(String(val))}
+                  options={[
+                    { label: 'All', value: 'all' },
+                    { label: 'Pending', value: 'pending' },
+                    { label: 'Approved', value: 'approved' },
+                    { label: 'Rejected', value: 'rejected' },
+                  ]}
+                />
+                <Button
+                  size="small"
+                  aria-label="Refresh orders"
+                  icon={<ReloadOutlined aria-hidden />}
+                  loading={loading}
+                  onClick={() => void loadData()}
+                />
+              </Space>
+            }
+          >
+            <Table<OrderRecord>
+              rowKey={(r) => `${r.platform}:${r.order_id}`}
+              columns={orderColumns}
+              dataSource={filteredOrders}
               loading={loading}
-              onClick={() => void loadData()}
-            >
-              Refresh
-            </Button>
-          </Space>
-        }
-      >
-        <Table<OrderRecord>
-          rowKey={(r) => `${r.bot}:${r.order_id}`}
-          columns={orderColumns}
-          dataSource={filteredOrders}
-          loading={loading}
-          size="small"
-          pagination={{ pageSize: 10 }}
-          scroll={{ x: 720 }}
-        />
-      </Card>
-
-      <Modal
-        title={`Logs — ${logModal.bot.toUpperCase()}`}
-        open={logModal.open}
-        width={820}
-        footer={null}
-        onCancel={() => setLogModal({ open: false, bot: '', lines: '' })}
-      >
-        <pre className="bot-hub-log-pre">{logModal.lines}</pre>
-      </Modal>
-
-      <Modal
-        title={`Put ${holdModal.bot.toUpperCase()} on Hold`}
-        open={holdModal.open}
-        onCancel={() => setHoldModal({ ...holdModal, open: false })}
-        onOk={() => {
-          setHoldModal({ ...holdModal, open: false });
-          void controlBot(holdModal.bot, 'hold', holdModal.text);
-        }}
-      >
-        <Input.TextArea
-          aria-label="Hold message"
-          rows={4}
-          value={holdModal.text}
-          onChange={(e) => setHoldModal({ ...holdModal, text: e.target.value })}
-          placeholder="Optional maintenance / hold message shown to customers"
-        />
-      </Modal>
+              size="small"
+              pagination={{ pageSize: 8 }}
+              scroll={{ x: 620 }}
+            />
+          </Card>
+        </Col>
+      </Row>
 
       <Modal
         title={`Reject Order ${rejectModal.order?.order_id || ''}`}
@@ -465,7 +591,7 @@ export default function BotOverviewTab({ onError }: BotOverviewTabProps) {
           rows={3}
           value={rejectModal.reason}
           onChange={(e) => setRejectModal({ ...rejectModal, reason: e.target.value })}
-          placeholder="Optional rejection reason sent to the customer"
+          placeholder="Optional rejection reason sent to customer (e.g. Unclear payment slip)"
         />
       </Modal>
     </Space>
