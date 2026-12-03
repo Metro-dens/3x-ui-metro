@@ -73,7 +73,7 @@ export default function BotHubPage() {
                   key: 'overview',
                   label: (
                     <span>
-                      <DashboardOutlined aria-hidden /> Overview &amp; Orders
+                      <DashboardOutlined aria-hidden /> Control Center
                     </span>
                   ),
                   children: <BotOverviewTab key={refreshTick} onError={setConnError} />,
@@ -82,7 +82,7 @@ export default function BotHubPage() {
                   key: 'messenger',
                   label: (
                     <span>
-                      <SendOutlined aria-hidden /> Messenger
+                      <SendOutlined aria-hidden /> Send &amp; Files
                     </span>
                   ),
                   children: <BotMessengerTab />,
@@ -91,7 +91,7 @@ export default function BotHubPage() {
                   key: 'scheduler',
                   label: (
                     <span>
-                      <ClockCircleOutlined aria-hidden /> Scheduler
+                      <ClockCircleOutlined aria-hidden /> Scheduler &amp; Daily
                     </span>
                   ),
                   children: <BotSchedulerTab />,
@@ -100,7 +100,7 @@ export default function BotHubPage() {
                   key: 'templates',
                   label: (
                     <span>
-                      <FileTextOutlined aria-hidden /> Templates &amp; Banners
+                      <FileTextOutlined aria-hidden /> Messages &amp; Files
                     </span>
                   ),
                   children: <BotTemplatesTab />,
@@ -109,7 +109,7 @@ export default function BotHubPage() {
                   key: 'settings',
                   label: (
                     <span>
-                      <SettingOutlined aria-hidden /> Catalog, API &amp; Webhooks
+                      <SettingOutlined aria-hidden /> Bot Settings
                     </span>
                   ),
                   children: (

@@ -2,57 +2,61 @@ import { withBasePath } from '@/api/http-init';
 
 const BOT_HUB_PREFIX = '/panel/api/bot-hub';
 
-export interface BotServiceStatus {
-  service?: string;
-  active?: boolean;
-  sub_state?: string;
-  pid?: number;
-  memory_bytes?: number;
-  uptime_seconds?: number;
-  mode?: string;
-  hold_message?: string;
-  bridge_connected?: boolean;
-  bridge_number?: string;
-  db_exists?: boolean;
+export interface WaBridgeStatus {
+  connected?: boolean;
+  status?: string;
 }
 
-export interface OrderRecord {
-  bot: 'telegram' | 'whatsapp';
-  order_id: string;
-  user_id?: string | number;
-  username?: string;
-  phone?: string;
-  package_name?: string;
-  plan_label?: string;
-  amount?: string | number;
-  status: string;
-  order_type?: string;
-  target_email?: string;
-  xui_email?: string;
-  email?: string;
-  created_at?: number | string;
+export interface BotServiceStatus {
+  bot_name?: string;
+  service_name?: string;
+  active?: boolean;
+  online?: boolean;
+  pid?: number | null;
+  memory_mb?: number | null;
+  uptime_seconds?: number;
+  mode?: 'online' | 'hold' | 'offline' | string;
+  hold_message?: string;
+  bot_number?: string;
+  wa_bridge?: WaBridgeStatus;
+}
+
+export interface OverviewStats {
+  total_clients?: number;
+  telegram_clients?: number;
+  whatsapp_clients?: number;
+  active_schedules?: number;
+  daily_automations?: number;
+  pending_orders?: number;
+  recent_approved_orders?: number;
 }
 
 export interface OverviewData {
   telegram?: BotServiceStatus;
   whatsapp?: BotServiceStatus;
-  xui?: BotServiceStatus;
-  counts?: {
-    telegram_users?: number;
-    whatsapp_users?: number;
-    pending_orders?: number;
-    scheduled_jobs?: number;
-    media_files?: number;
-  };
-  recent_orders?: OrderRecord[];
+  xui?: { online?: boolean; service_name?: string };
+  stats?: OverviewStats;
+}
+
+export interface OrderRecord {
+  order_id: string;
+  platform: 'telegram' | 'whatsapp';
+  customer?: string;
+  plan?: string;
+  package?: string;
+  status: string;
+  order_type?: 'new' | 'renew' | string;
+  target_email?: string;
+  xui_email?: string;
+  email?: string;
+  created_at?: number;
 }
 
 export interface BotClientItem {
   id: string;
-  name?: string;
+  platform: 'telegram' | 'whatsapp';
+  display_name: string;
   username?: string;
-  phone?: string;
-  bot: 'telegram' | 'whatsapp';
 }
 
 export interface MediaFileItem {
@@ -65,14 +69,15 @@ export interface MediaFileItem {
 }
 
 export interface DeliveryLogItem {
-  id: number;
+  id: number | string;
   platform: string;
-  recipient: string;
-  status: string;
-  error?: string;
-  message_preview?: string;
   source?: string;
   created_at?: number;
+  message_preview?: string;
+  sent_count?: number;
+  failed_count?: number;
+  total_targets?: number;
+  media_name?: string;
 }
 
 export interface ScheduleJobItem {
@@ -90,40 +95,82 @@ export interface ScheduleJobItem {
   message_text?: string;
   parse_mode?: string;
   media_id?: string;
+  media?: MediaFileItem | null;
   enabled: boolean;
+  run_count?: number;
   last_run_at?: number;
-  next_run_at?: string;
+  last_summary?: string;
 }
 
-export interface BotMessagesData {
-  messages: Record<string, string>;
-  defaults?: Record<string, string>;
+export interface BotTemplateItem {
+  key: string;
+  label: string;
+  description?: string;
+  value: string;
+  default_value?: string;
+  customized?: boolean;
+  placeholders?: string[];
 }
 
 export interface BotFileEntry {
-  name: string;
+  filename: string;
+  role?: 'menu_banner' | string;
+  active?: boolean;
+  mime_type?: string;
   size_bytes: number;
-  is_banner?: boolean;
 }
 
 export interface XuiPanelSettingsData {
   vip_panel_url: string;
+  vip_api_token?: string;
   vip_public_host: string;
-  has_vip_api_token?: boolean;
-  vip_api_token_masked?: string;
   trial_panel_url: string;
+  trial_api_token?: string;
   trial_public_host: string;
+  has_vip_api_token?: boolean;
   has_trial_api_token?: boolean;
+  vip_api_token_masked?: string;
   trial_api_token_masked?: string;
+}
+
+export interface XuiTestRoleResult {
+  ok: boolean;
+  inbounds_count?: number;
+  latency_ms?: number;
+  error?: string;
+}
+
+export interface XuiTestResponse {
+  ok: boolean;
+  vip?: XuiTestRoleResult;
+  trial?: XuiTestRoleResult;
 }
 
 export interface WebhookSettingsData {
   enabled: boolean;
   public_webhook_url: string;
+  default_webhook_url?: string;
+  secret?: string;
   has_secret?: boolean;
   secret_masked?: string;
+  generated_secret?: string;
   events: Record<string, boolean>;
   templates: Record<string, string>;
+}
+
+export interface CatalogPlanItem {
+  key: string;
+  label: string;
+  gb: number;
+  days: number;
+  price: string;
+}
+
+export interface BotCatalogData {
+  networks?: unknown[];
+  packages?: Record<string, unknown>;
+  plans?: CatalogPlanItem[];
+  [key: string]: unknown;
 }
 
 export function botHubUrl(path: string): string {
@@ -156,7 +203,7 @@ async function getCsrfToken(forceRefresh = false): Promise<string | null> {
       return cachedCsrfToken;
     }
   } catch {
-    // Fall through; request will proceed and surface any server error.
+    // Let the subsequent request surface any auth/network error.
   }
   return null;
 }
@@ -209,7 +256,7 @@ export async function botHubFetch<T>(path: string, init: RequestInit = {}): Prom
   return parsed as T;
 }
 
-export function formatHubBytes(bytes?: number): string {
+export function formatHubBytes(bytes?: number | null): string {
   if (!bytes || bytes <= 0) return '0 B';
   const units = ['B', 'KB', 'MB', 'GB'];
   let val = bytes;
@@ -221,7 +268,7 @@ export function formatHubBytes(bytes?: number): string {
   return `${val.toFixed(idx === 0 ? 0 : 1)} ${units[idx]}`;
 }
 
-export function formatHubUptime(seconds?: number): string {
+export function formatHubUptime(seconds?: number | null): string {
   if (!seconds || seconds <= 0) return '0m';
   const days = Math.floor(seconds / 86400);
   const hours = Math.floor((seconds % 86400) / 3600);
@@ -231,4 +278,15 @@ export function formatHubUptime(seconds?: number): string {
   if (hours > 0) parts.push(`${hours}h`);
   parts.push(`${mins}m`);
   return parts.join(' ');
+}
+
+export function formatHubTime(tsSec?: number | null): string {
+  if (!tsSec) return 'Never';
+  const d = new Date(tsSec * 1000);
+  return d.toLocaleString(undefined, {
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
 }
