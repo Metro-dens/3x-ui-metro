@@ -261,6 +261,8 @@ type AllSetting struct {
 	TrialAutoPurgeGroup             string `json:"trialAutoPurgeGroup" form:"trialAutoPurgeGroup"`
 	TrialAutoPurgeGraceMinutes      int    `json:"trialAutoPurgeGraceMinutes" form:"trialAutoPurgeGraceMinutes" validate:"gte=0,lte=10080"`
 	MvConfigSeed                    string `json:"mvConfigSeed" form:"mvConfigSeed"`
+	BotHubURL                       string `json:"botHubURL" form:"botHubURL"`
+	BotHubSecret                    string `json:"botHubSecret" form:"botHubSecret"`
 }
 
 type AllSettingView struct {
@@ -277,6 +279,7 @@ type AllSettingView struct {
 	HasWechatWebhookURL    bool `json:"hasWechatWebhookURL"`
 	HasWechatToken         bool `json:"hasWechatToken"`
 	HasClientWebhookSecret bool `json:"hasClientWebhookSecret"`
+	HasBotHubSecret        bool `json:"hasBotHubSecret"`
 }
 
 func pathHasForbiddenChar(s string) bool {

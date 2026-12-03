@@ -7,6 +7,7 @@ import {
   ExportOutlined,
   GlobalOutlined,
   ImportOutlined,
+  RobotOutlined,
   SettingOutlined,
   SwapOutlined,
   TagsOutlined,
@@ -23,6 +24,7 @@ const HostsPage = lazy(() => import('@/pages/hosts/HostsPage'));
 const SettingsPage = lazy(() => import('@/pages/settings/SettingsPage'));
 const XrayPage = lazy(() => import('@/pages/xray/XrayPage'));
 const ApiDocsPage = lazy(() => import('@/pages/api-docs/ApiDocsPage'));
+const BotHubPage = lazy(() => import('@/pages/bot-hub/BotHubPage'));
 
 export interface PanelRoute {
   path: string;
@@ -42,6 +44,7 @@ export const PANEL_ROUTES: PanelRoute[] = [
   { path: '/hosts', titleKey: 'menu.hosts', icon: GlobalOutlined, component: HostsPage },
   { path: '/outbound', titleKey: 'menu.outbounds', icon: ExportOutlined, component: XrayPage },
   { path: '/routing', titleKey: 'menu.routing', icon: SwapOutlined, component: XrayPage },
+  { path: '/bot-hub', titleKey: 'menu.botHub', icon: RobotOutlined, component: BotHubPage },
   { path: '/settings', titleKey: 'menu.settings', icon: SettingOutlined, component: SettingsPage },
   { path: '/xray', titleKey: 'menu.xray', icon: ToolOutlined, component: XrayPage },
   { path: '/api-docs', titleKey: 'menu.apiDocs', icon: ApiOutlined, component: ApiDocsPage },

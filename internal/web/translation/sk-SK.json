@@ -130,7 +130,8 @@
     "themeLight": "Svetlá",
     "themeDark": "Tmavá",
     "themeUltraDark": "Ultra tmavá",
-    "themeSystem": "Systém"
+    "themeSystem": "Systém",
+    "botHub": "Bot Hub"
   },
   "pages": {
     "login": {
@@ -2688,6 +2689,11 @@
       "routingScript": "Skript smerovania",
       "routingScriptDesc": "Cesta k súboru .lua s funkciou HandleRoute, absolútna alebo vzhľadom na priečinok bin Xray. Skript vyberá každú trasu a Xray ignoruje všetky pravidlá vrátane pravidla api panelu. Vstup api preto smerujte na výstup api, inak prestanú fungovať štatistiky spotreby aj zmeny klientov za behu. Ak súbor chýba alebo je neplatný, Xray sa nespustí.",
       "routingScriptActive": "V časti {section} je nastavený skript smerovania, preto Xray tieto pravidlá ignoruje."
+    },
+    "botHub": {
+      "subtitle": "Unified Telegram & WhatsApp bot workflows, pending orders, broadcasts, schedules, templates, catalog, and webhook reminders.",
+      "connectionWarning": "Bot Hub backend needs connection settings",
+      "openSettings": "Configure Connection"
     }
   },
   "tgbot": {

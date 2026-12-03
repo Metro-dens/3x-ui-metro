@@ -230,6 +230,10 @@ export class AllSetting {
   wechatEnabledEvents = 'login.attempt,cpu.high';
   wechatCpu = 80;
   wechatMemory = 80;
+  botHubURL = 'http://127.0.0.1:8090';
+  botHubSecret = '';
+  hasBotHubSecret = false;
+  clearBotHubSecret = false;
 
   constructor(data?: unknown) {
     if (data != null) {

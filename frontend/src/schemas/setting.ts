@@ -218,6 +218,10 @@ export const AllSettingFieldsSchema = z
     wechatEnabledEvents: z.string().optional(),
     wechatCpu: z.number().int().min(0).max(100).optional(),
     wechatMemory: z.number().int().min(0).max(100).optional(),
+    botHubURL: z.string().optional(),
+    botHubSecret: z.string().optional(),
+    hasBotHubSecret: z.boolean().optional(),
+    clearBotHubSecret: z.boolean().optional(),
   })
   .loose();
 

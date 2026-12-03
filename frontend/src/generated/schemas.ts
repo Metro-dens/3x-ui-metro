@@ -2,6 +2,12 @@
 export const SCHEMAS: Record<string, unknown> = {
   "AllSetting": {
     "properties": {
+      "botHubSecret": {
+        "type": "string"
+      },
+      "botHubURL": {
+        "type": "string"
+      },
       "clientWebhookEnable": {
         "type": "boolean"
       },
@@ -706,6 +712,8 @@ export const SCHEMAS: Record<string, unknown> = {
       }
     },
     "required": [
+      "botHubSecret",
+      "botHubURL",
       "clientWebhookEnable",
       "clientWebhookExpiryWarnHours",
       "clientWebhookSecret",
@@ -923,6 +931,12 @@ export const SCHEMAS: Record<string, unknown> = {
   },
   "AllSettingView": {
     "properties": {
+      "botHubSecret": {
+        "type": "string"
+      },
+      "botHubURL": {
+        "type": "string"
+      },
       "clientWebhookEnable": {
         "type": "boolean"
       },
@@ -998,6 +1012,9 @@ export const SCHEMAS: Record<string, unknown> = {
         "type": "boolean"
       },
       "hasApiToken": {
+        "type": "boolean"
+      },
+      "hasBotHubSecret": {
         "type": "boolean"
       },
       "hasClientWebhookSecret": {
@@ -1660,6 +1677,8 @@ export const SCHEMAS: Record<string, unknown> = {
       }
     },
     "required": [
+      "botHubSecret",
+      "botHubURL",
       "clientWebhookEnable",
       "clientWebhookExpiryWarnHours",
       "clientWebhookSecret",
@@ -1683,6 +1702,7 @@ export const SCHEMAS: Record<string, unknown> = {
       "externalTrafficInformURI",
       "happLinkEnable",
       "hasApiToken",
+      "hasBotHubSecret",
       "hasClientWebhookSecret",
       "hasDiscordBotToken",
       "hasLdapPassword",

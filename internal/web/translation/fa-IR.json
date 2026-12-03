@@ -130,7 +130,8 @@
     "themeLight": "روشن",
     "themeDark": "تیره",
     "themeUltraDark": "تیره فوق‌العاده",
-    "themeSystem": "سیستم"
+    "themeSystem": "سیستم",
+    "botHub": "Bot Hub"
   },
   "pages": {
     "login": {
@@ -2688,6 +2689,11 @@
         "badVlessRoute": "یک عدد بین 0 تا 65535 وارد کنید"
       },
       "dragToReorder": "برای تغییر ترتیب {name} بکشید"
+    },
+    "botHub": {
+      "subtitle": "Unified Telegram & WhatsApp bot workflows, pending orders, broadcasts, schedules, templates, catalog, and webhook reminders.",
+      "connectionWarning": "Bot Hub backend needs connection settings",
+      "openSettings": "Configure Connection"
     }
   },
   "tgbot": {

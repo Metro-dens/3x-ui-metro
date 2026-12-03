@@ -2627,6 +2627,35 @@ export const sections: readonly Section[] = [
   },
 
   {
+    id: 'bot-hub',
+    title: 'Bot Hub Proxy',
+    description:
+      'Authenticated reverse proxy to the local MetroVpnAdminPanel service (configured via botHubURL and botHubSecret), powering the unified Bot Hub UI inside 3x-ui-metro.',
+    endpoints: [
+      {
+        method: 'GET',
+        path: '/panel/api/bot-hub/*path',
+        summary: 'Proxy GET requests to {botHubURL}/api{path} with X-BotHub-Secret.',
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/bot-hub/*path',
+        summary: 'Proxy POST requests (including media/banner uploads) to {botHubURL}/api{path}.',
+      },
+      {
+        method: 'PUT',
+        path: '/panel/api/bot-hub/*path',
+        summary: 'Proxy PUT requests to {botHubURL}/api{path}.',
+      },
+      {
+        method: 'DELETE',
+        path: '/panel/api/bot-hub/*path',
+        summary: 'Proxy DELETE requests to {botHubURL}/api{path}.',
+      },
+    ],
+  },
+
+  {
     id: 'api-tokens',
     title: 'API Tokens',
     description:
