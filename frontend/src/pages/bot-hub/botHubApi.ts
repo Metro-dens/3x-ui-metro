@@ -1,3 +1,5 @@
+import { withBasePath } from '@/api/http-init';
+
 const BOT_HUB_PREFIX = '/panel/api/bot-hub';
 
 export interface BotServiceStatus {
@@ -125,21 +127,68 @@ export interface WebhookSettingsData {
 }
 
 export function botHubUrl(path: string): string {
-  const base = (window.X_UI_BASE_PATH || '/').replace(/\/+$/, '');
   const clean = path.startsWith('/') ? path : `/${path}`;
-  return `${base}${BOT_HUB_PREFIX}${clean}`;
+  return withBasePath(`${BOT_HUB_PREFIX}${clean}`);
+}
+
+const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
+let cachedCsrfToken: string | null = null;
+
+async function getCsrfToken(forceRefresh = false): Promise<string | null> {
+  if (!forceRefresh && cachedCsrfToken) return cachedCsrfToken;
+  if (!forceRefresh) {
+    const meta = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+    if (meta) {
+      cachedCsrfToken = meta;
+      return meta;
+    }
+  }
+  try {
+    const res = await fetch(withBasePath('/csrf-token'), {
+      method: 'GET',
+      credentials: 'same-origin',
+      headers: { 'X-Requested-With': 'XMLHttpRequest' },
+    });
+    if (!res.ok) return null;
+    const json = (await res.json()) as { success?: boolean; obj?: unknown } | null;
+    if (json?.success && typeof json.obj === 'string') {
+      cachedCsrfToken = json.obj;
+      return cachedCsrfToken;
+    }
+  } catch {
+    // Fall through; request will proceed and surface any server error.
+  }
+  return null;
 }
 
 export async function botHubFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
-  const headers = new Headers(init.headers);
-  if (!(init.body instanceof FormData) && init.body && !headers.has('Content-Type')) {
-    headers.set('Content-Type', 'application/json');
+  const method = (init.method || 'GET').toUpperCase();
+  const url = botHubUrl(path);
+
+  const runOnce = async (forceCsrfRefresh: boolean): Promise<Response> => {
+    const headers = new Headers(init.headers);
+    headers.set('X-Requested-With', 'XMLHttpRequest');
+    if (!(init.body instanceof FormData) && init.body && !headers.has('Content-Type')) {
+      headers.set('Content-Type', 'application/json');
+    }
+    if (!SAFE_METHODS.has(method)) {
+      const token = await getCsrfToken(forceCsrfRefresh);
+      if (token) headers.set('X-CSRF-Token', token);
+    }
+    return fetch(url, {
+      ...init,
+      method,
+      headers,
+      credentials: 'same-origin',
+    });
+  };
+
+  let res = await runOnce(false);
+  if (res.status === 403 && !SAFE_METHODS.has(method)) {
+    cachedCsrfToken = null;
+    res = await runOnce(true);
   }
-  const clean = path.startsWith('/') ? path : `/${path}`;
-  const res = await fetch(`${BOT_HUB_PREFIX}${clean}`, {
-    ...init,
-    headers,
-  });
+
   const text = await res.text();
   let parsed: Record<string, unknown> = {};
   if (text) {
