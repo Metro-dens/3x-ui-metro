@@ -20,6 +20,7 @@ import {
   CheckOutlined,
   CloseOutlined,
   CodeOutlined,
+  FileAddOutlined,
   PauseCircleOutlined,
   PlayCircleOutlined,
   PoweroffOutlined,
@@ -73,6 +74,32 @@ export default function BotOverviewTab({ onError }: BotOverviewTabProps) {
     username: string;
     email: string;
   }>({ open: false, platform: 'whatsapp', identifier: '', name: '', username: '', email: '' });
+
+  const [orderModal, setOrderModal] = useState<{
+    open: boolean;
+    platform: 'whatsapp' | 'telegram';
+    identifier: string;
+    isp: string;
+    pkg_name: string;
+    plan_label: string;
+    plan_price: string;
+    pay_method: string;
+    status: 'approved' | 'pending';
+    email: string;
+    vless_link: string;
+  }>({
+    open: false,
+    platform: 'whatsapp',
+    identifier: '',
+    isp: '',
+    pkg_name: '',
+    plan_label: '',
+    plan_price: '',
+    pay_method: 'Manual',
+    status: 'approved',
+    email: '',
+    vless_link: '',
+  });
 
   const fetchOverviewAndOrders = useCallback(async () => {
     const [ov, ord] = await Promise.all([
@@ -486,6 +513,61 @@ export default function BotOverviewTab({ onError }: BotOverviewTabProps) {
     }
   };
 
+  const createManualOrder = async () => {
+    if (!orderModal.identifier.trim()) {
+      void message.warning(
+        orderModal.platform === 'whatsapp'
+          ? 'Enter a WhatsApp mobile number (e.g. 94771234567 or 0771234567)'
+          : 'Enter a numeric Telegram User ID',
+      );
+      return;
+    }
+    setBusyAction('create-manual-order');
+    try {
+      const res = await botHubFetch<{
+        ok?: boolean;
+        order_id?: string;
+        platform?: string;
+        status?: string;
+      }>('/orders/manual', {
+        method: 'POST',
+        body: JSON.stringify({
+          platform: orderModal.platform,
+          identifier: orderModal.identifier.trim(),
+          isp: orderModal.isp.trim() || 'Manual',
+          pkg_name: orderModal.pkg_name.trim() || 'Manual Package',
+          plan_label: orderModal.plan_label.trim() || '100 GB • 30D',
+          plan_price: orderModal.plan_price.trim() || '0',
+          pay_method: orderModal.pay_method.trim() || 'Manual',
+          status: orderModal.status,
+          email: orderModal.email.trim(),
+          vless_link: orderModal.vless_link.trim(),
+        }),
+      });
+      void message.success(
+        `Created ${res?.platform || orderModal.platform} order ${res?.order_id || ''} (${res?.status || orderModal.status})`,
+      );
+      setOrderModal({
+        open: false,
+        platform: 'whatsapp',
+        identifier: '',
+        isp: '',
+        pkg_name: '',
+        plan_label: '',
+        plan_price: '',
+        pay_method: 'Manual',
+        status: 'approved',
+        email: '',
+        vless_link: '',
+      });
+      await loadData();
+    } catch (err) {
+      void message.error(err instanceof Error ? err.message : 'Failed to create manual order');
+    } finally {
+      setBusyAction('');
+    }
+  };
+
   return (
     <Space direction="vertical" style={{ width: '100%' }} size={16}>
       <Space style={{ justifyContent: 'space-between', width: '100%' }} wrap>
@@ -510,6 +592,27 @@ export default function BotOverviewTab({ onError }: BotOverviewTabProps) {
             }
           >
             Register Client
+          </Button>
+          <Button
+            size="small"
+            icon={<FileAddOutlined aria-hidden />}
+            onClick={() =>
+              setOrderModal({
+                open: true,
+                platform: 'whatsapp',
+                identifier: '',
+                isp: '',
+                pkg_name: '',
+                plan_label: '',
+                plan_price: '',
+                pay_method: 'Manual',
+                status: 'approved',
+                email: '',
+                vless_link: '',
+              })
+            }
+          >
+            Add Order
           </Button>
           <Button
             size="small"
@@ -755,6 +858,173 @@ export default function BotOverviewTab({ onError }: BotOverviewTabProps) {
               value={registerModal.email}
               onChange={(e) => setRegisterModal({ ...registerModal, email: e.target.value })}
               placeholder="e.g. DialogZoomRouter-VIP-@User-123"
+            />
+          </div>
+        </Space>
+      </Modal>
+
+      <Modal
+        title="Add Manual Order"
+        open={orderModal.open}
+        okText="Create Order"
+        okButtonProps={{ loading: busyAction === 'create-manual-order' }}
+        onCancel={() =>
+          setOrderModal({
+            open: false,
+            platform: 'whatsapp',
+            identifier: '',
+            isp: '',
+            pkg_name: '',
+            plan_label: '',
+            plan_price: '',
+            pay_method: 'Manual',
+            status: 'approved',
+            email: '',
+            vless_link: '',
+          })
+        }
+        onOk={() => void createManualOrder()}
+      >
+        <Space direction="vertical" style={{ width: '100%' }} size={12}>
+          <div>
+            <Typography.Text strong style={{ display: 'block', marginBottom: 6 }}>
+              Bot Platform
+            </Typography.Text>
+            <Segmented
+              block
+              value={orderModal.platform}
+              onChange={(val) =>
+                setOrderModal({
+                  ...orderModal,
+                  platform: val as 'whatsapp' | 'telegram',
+                })
+              }
+              options={[
+                { label: 'WhatsApp (Mobile Number)', value: 'whatsapp' },
+                { label: 'Telegram (User ID)', value: 'telegram' },
+              ]}
+            />
+          </div>
+
+          <div>
+            <Typography.Text strong style={{ display: 'block', marginBottom: 4 }}>
+              {orderModal.platform === 'whatsapp'
+                ? 'Mobile Number (e.g. 94771234567 or 0771234567)'
+                : 'Telegram User ID (numeric)'}
+            </Typography.Text>
+            <Input
+              aria-label="Order client identifier"
+              value={orderModal.identifier}
+              onChange={(e) => setOrderModal({ ...orderModal, identifier: e.target.value })}
+              placeholder={orderModal.platform === 'whatsapp' ? '94771234567' : '5129167475'}
+            />
+          </div>
+
+          <Row gutter={8}>
+            <Col span={12}>
+              <Typography.Text type="secondary" style={{ display: 'block', marginBottom: 4 }}>
+                ISP / Network
+              </Typography.Text>
+              <Input
+                aria-label="ISP or network"
+                value={orderModal.isp}
+                onChange={(e) => setOrderModal({ ...orderModal, isp: e.target.value })}
+                placeholder="e.g. Dialog / SLT / Mobitel"
+              />
+            </Col>
+            <Col span={12}>
+              <Typography.Text type="secondary" style={{ display: 'block', marginBottom: 4 }}>
+                Package Name
+              </Typography.Text>
+              <Input
+                aria-label="Package name"
+                value={orderModal.pkg_name}
+                onChange={(e) => setOrderModal({ ...orderModal, pkg_name: e.target.value })}
+                placeholder="e.g. Zoom Router"
+              />
+            </Col>
+          </Row>
+
+          <Row gutter={8}>
+            <Col span={14}>
+              <Typography.Text type="secondary" style={{ display: 'block', marginBottom: 4 }}>
+                Plan Label
+              </Typography.Text>
+              <Input
+                aria-label="Plan label"
+                value={orderModal.plan_label}
+                onChange={(e) => setOrderModal({ ...orderModal, plan_label: e.target.value })}
+                placeholder="100 GB • Rs. 150"
+              />
+            </Col>
+            <Col span={10}>
+              <Typography.Text type="secondary" style={{ display: 'block', marginBottom: 4 }}>
+                Price (Rs.)
+              </Typography.Text>
+              <Input
+                aria-label="Plan price"
+                value={orderModal.plan_price}
+                onChange={(e) => setOrderModal({ ...orderModal, plan_price: e.target.value })}
+                placeholder="150"
+              />
+            </Col>
+          </Row>
+
+          <Row gutter={8} align="bottom">
+            <Col span={12}>
+              <Typography.Text type="secondary" style={{ display: 'block', marginBottom: 4 }}>
+                Payment Method
+              </Typography.Text>
+              <Input
+                aria-label="Payment method"
+                value={orderModal.pay_method}
+                onChange={(e) => setOrderModal({ ...orderModal, pay_method: e.target.value })}
+                placeholder="Manual / Bank Transfer"
+              />
+            </Col>
+            <Col span={12}>
+              <Typography.Text strong style={{ display: 'block', marginBottom: 4 }}>
+                Order Status
+              </Typography.Text>
+              <Segmented
+                block
+                value={orderModal.status}
+                onChange={(val) =>
+                  setOrderModal({
+                    ...orderModal,
+                    status: val as 'approved' | 'pending',
+                  })
+                }
+                options={[
+                  { label: 'Approved', value: 'approved' },
+                  { label: 'Pending', value: 'pending' },
+                ]}
+              />
+            </Col>
+          </Row>
+
+          <div>
+            <Typography.Text type="secondary" style={{ display: 'block', marginBottom: 4 }}>
+              3x-ui Client Email (optional)
+            </Typography.Text>
+            <Input
+              aria-label="Order 3x-ui client email"
+              value={orderModal.email}
+              onChange={(e) => setOrderModal({ ...orderModal, email: e.target.value })}
+              placeholder="e.g. DialogZoomRouter-VIP-@User-123"
+            />
+          </div>
+
+          <div>
+            <Typography.Text type="secondary" style={{ display: 'block', marginBottom: 4 }}>
+              Config Link (optional)
+            </Typography.Text>
+            <Input.TextArea
+              aria-label="Order config link"
+              rows={2}
+              value={orderModal.vless_link}
+              onChange={(e) => setOrderModal({ ...orderModal, vless_link: e.target.value })}
+              placeholder="vless://... or trojan://..."
             />
           </div>
         </Space>
