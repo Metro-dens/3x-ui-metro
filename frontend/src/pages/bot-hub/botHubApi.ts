@@ -43,7 +43,11 @@ export interface OrderRecord {
   platform: 'telegram' | 'whatsapp';
   customer?: string;
   plan?: string;
+  plan_label?: string;
   package?: string;
+  pkg_name?: string;
+  isp?: string;
+  pay_method?: string;
   status: string;
   order_type?: 'new' | 'renew' | string;
   target_email?: string;
@@ -52,11 +56,37 @@ export interface OrderRecord {
   created_at?: number;
 }
 
+export interface OrderNotificationItem {
+  id?: string | number;
+  bot?: 'telegram' | 'whatsapp' | string;
+  platform?: 'telegram' | 'whatsapp' | string;
+  order_id: string;
+  customer?: string;
+  identifier?: string;
+  isp?: string;
+  pkg_name?: string;
+  package?: string;
+  plan_label?: string;
+  plan?: string;
+  pay_method?: string;
+  created_at?: number;
+  timestamp?: number;
+  unread?: boolean;
+}
+
+export interface OrderNotificationsResponse {
+  notifications?: OrderNotificationItem[];
+  pending_orders?: OrderRecord[];
+}
+
 export interface BotClientItem {
   id: string;
   platform: 'telegram' | 'whatsapp';
   display_name: string;
   username?: string;
+  phone?: string;
+  vip_orders?: number;
+  blocked?: boolean;
 }
 
 export interface MediaFileItem {

@@ -1,5 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Alert,
+  Badge,
   Button,
   Card,
   Col,
@@ -14,9 +16,12 @@ import {
   Tag,
   Typography,
   message,
+  notification,
 } from 'antd';
 import type { TableColumnsType } from 'antd';
 import {
+  BellOutlined,
+  CheckCircleOutlined,
   CheckOutlined,
   CloseOutlined,
   CodeOutlined,
@@ -25,6 +30,9 @@ import {
   PlayCircleOutlined,
   PoweroffOutlined,
   ReloadOutlined,
+  SearchOutlined,
+  StopOutlined,
+  TeamOutlined,
   UserAddOutlined,
 } from '@ant-design/icons';
 
@@ -32,7 +40,10 @@ import {
   botHubFetch,
   formatHubTime,
   formatHubUptime,
+  type BotClientItem,
   type BotServiceStatus,
+  type OrderNotificationItem,
+  type OrderNotificationsResponse,
   type OrderRecord,
   type OverviewData,
 } from './botHubApi';
@@ -48,12 +59,66 @@ function renderModeTag(mode?: string) {
   return <Tag color="red">Offline</Tag>;
 }
 
+function mergePendingOrders(
+  pendingFromApi: OrderRecord[],
+  recentOrders: OrderRecord[],
+  notifications: OrderNotificationItem[],
+): OrderRecord[] {
+  const notifByKey = new Map<string, OrderNotificationItem>();
+  for (const n of notifications) {
+    const plat = (n.bot || n.platform || '').toLowerCase();
+    if (plat && n.order_id) {
+      notifByKey.set(`${plat}:${n.order_id}`, n);
+    }
+  }
+
+  const byKey = new Map<string, OrderRecord>();
+  const addOrder = (ord: OrderRecord) => {
+    const plat = (ord.platform || '').toLowerCase();
+    if (!plat || !ord.order_id) return;
+    if (ord.status && ord.status.toLowerCase() !== 'pending') return;
+    const key = `${plat}:${ord.order_id}`;
+    const n = notifByKey.get(key);
+    const existing = byKey.get(key);
+    byKey.set(key, {
+      ...existing,
+      ...ord,
+      status: ord.status || 'pending',
+      customer: ord.customer || existing?.customer || n?.customer || n?.identifier,
+      package:
+        ord.package || ord.pkg_name || existing?.package || n?.pkg_name || n?.package || n?.isp,
+      plan: ord.plan || ord.plan_label || existing?.plan || n?.plan_label || n?.plan,
+      pay_method: ord.pay_method || existing?.pay_method || n?.pay_method,
+      created_at: ord.created_at ?? existing?.created_at ?? n?.created_at ?? n?.timestamp,
+    });
+  };
+
+  for (const ord of pendingFromApi) addOrder(ord);
+  for (const ord of recentOrders) {
+    if ((ord.status || '').toLowerCase() === 'pending') addOrder(ord);
+  }
+
+  return Array.from(byKey.values()).sort((a, b) => (b.created_at ?? 0) - (a.created_at ?? 0));
+}
+
 export default function BotOverviewTab({ onError }: BotOverviewTabProps) {
   const [overview, setOverview] = useState<OverviewData | null>(null);
   const [orders, setOrders] = useState<OrderRecord[]>([]);
+  const [pendingOrders, setPendingOrders] = useState<OrderRecord[]>([]);
+  const [orderNotifications, setOrderNotifications] = useState<OrderNotificationItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [orderFilter, setOrderFilter] = useState<string>('all');
   const [busyAction, setBusyAction] = useState<string>('');
+
+  const [clients, setClients] = useState<BotClientItem[]>([]);
+  const [loadingClients, setLoadingClients] = useState(true);
+  const [clientPlatformFilter, setClientPlatformFilter] = useState<'all' | 'whatsapp' | 'telegram'>(
+    'all',
+  );
+  const [clientSearch, setClientSearch] = useState('');
+
+  const seenPendingKeysRef = useRef<Set<string>>(new Set());
+  const initialPollDoneRef = useRef<boolean>(false);
 
   const [holdDrafts, setHoldDrafts] = useState<{ telegram?: string; whatsapp?: string }>({});
   const [logBot, setLogBot] = useState<'telegram' | 'whatsapp'>('telegram');
@@ -101,12 +166,53 @@ export default function BotOverviewTab({ onError }: BotOverviewTabProps) {
     vless_link: '',
   });
 
+  const applyPendingSnapshot = useCallback(
+    (ordList: OrderRecord[], notifRes: OrderNotificationsResponse, notifyNew: boolean) => {
+      const notifs = Array.isArray(notifRes.notifications) ? notifRes.notifications : [];
+      const pendingFromApi = Array.isArray(notifRes.pending_orders) ? notifRes.pending_orders : [];
+      const mergedPending = mergePendingOrders(pendingFromApi, ordList, notifs);
+
+      if (notifyNew && initialPollDoneRef.current) {
+        for (const ord of mergedPending) {
+          const key = `${ord.platform}:${ord.order_id}`;
+          if (!seenPendingKeysRef.current.has(key)) {
+            const botLabel = ord.platform === 'telegram' ? 'Telegram' : 'WhatsApp';
+            notification.info({
+              message: `New ${botLabel} VPN Order: ${ord.order_id}`,
+              description: `${ord.customer || 'Customer'} requested ${ord.package || 'VPN'} (${ord.plan || 'Plan'})${ord.pay_method ? ` via ${ord.pay_method}` : ''}.`,
+              placement: 'topRight',
+              duration: 8,
+            });
+          }
+        }
+      }
+
+      for (const ord of mergedPending) {
+        seenPendingKeysRef.current.add(`${ord.platform}:${ord.order_id}`);
+      }
+      initialPollDoneRef.current = true;
+
+      setOrders(ordList);
+      setOrderNotifications(notifs);
+      setPendingOrders(mergedPending);
+    },
+    [],
+  );
+
   const fetchOverviewAndOrders = useCallback(async () => {
-    const [ov, ord] = await Promise.all([
+    const [ov, ord, notifRes] = await Promise.all([
       botHubFetch<OverviewData>('/overview'),
       botHubFetch<{ orders?: OrderRecord[] }>('/orders?limit=25'),
+      botHubFetch<OrderNotificationsResponse>('/orders/notifications').catch(
+        (): OrderNotificationsResponse => ({}),
+      ),
     ]);
-    return { ov, ordList: ord.orders ?? [] };
+    return { ov, ordList: ord.orders ?? [], notifRes };
+  }, []);
+
+  const fetchClients = useCallback(async () => {
+    const res = await botHubFetch<{ clients?: BotClientItem[] }>('/clients?platform=all');
+    return Array.isArray(res.clients) ? res.clients : [];
   }, []);
 
   const fetchLogs = useCallback(async (bot: 'telegram' | 'whatsapp') => {
@@ -114,19 +220,35 @@ export default function BotOverviewTab({ onError }: BotOverviewTabProps) {
     return res.lines ?? [];
   }, []);
 
+  const loadClients = useCallback(async () => {
+    setLoadingClients(true);
+    try {
+      setClients(await fetchClients());
+    } catch (err) {
+      void message.error(err instanceof Error ? err.message : 'Failed to load bot users');
+    } finally {
+      setLoadingClients(false);
+    }
+  }, [fetchClients]);
+
   const loadData = useCallback(async () => {
     setLoading(true);
     try {
-      const { ov, ordList } = await fetchOverviewAndOrders();
+      const [{ ov, ordList, notifRes }, clList] = await Promise.all([
+        fetchOverviewAndOrders(),
+        fetchClients().catch(() => null),
+      ]);
       setOverview(ov);
-      setOrders(ordList);
+      applyPendingSnapshot(ordList, notifRes, false);
+      if (clList) setClients(clList);
       onError?.(null);
     } catch (err) {
       onError?.(err instanceof Error ? err.message : 'Failed to load Bot Hub overview');
     } finally {
       setLoading(false);
+      setLoadingClients(false);
     }
-  }, [fetchOverviewAndOrders, onError]);
+  }, [applyPendingSnapshot, fetchClients, fetchOverviewAndOrders, onError]);
 
   const loadLogs = useCallback(
     async (bot: 'telegram' | 'whatsapp') => {
@@ -146,11 +268,12 @@ export default function BotOverviewTab({ onError }: BotOverviewTabProps) {
 
   useEffect(() => {
     let active = true;
-    void fetchOverviewAndOrders()
-      .then(({ ov, ordList }) => {
+    void Promise.all([fetchOverviewAndOrders(), fetchClients().catch(() => [] as BotClientItem[])])
+      .then(([{ ov, ordList, notifRes }, clList]) => {
         if (!active) return;
         setOverview(ov);
-        setOrders(ordList);
+        applyPendingSnapshot(ordList, notifRes, false);
+        setClients(clList);
         onError?.(null);
       })
       .catch((err: unknown) => {
@@ -158,12 +281,41 @@ export default function BotOverviewTab({ onError }: BotOverviewTabProps) {
         onError?.(err instanceof Error ? err.message : 'Failed to load Bot Hub overview');
       })
       .finally(() => {
-        if (active) setLoading(false);
+        if (active) {
+          setLoading(false);
+          setLoadingClients(false);
+        }
       });
     return () => {
       active = false;
     };
-  }, [fetchOverviewAndOrders, onError]);
+  }, [applyPendingSnapshot, fetchClients, fetchOverviewAndOrders, onError]);
+
+  // Poll /orders/notifications and /orders?limit=25 every 15s while Overview is mounted.
+  useEffect(() => {
+    let active = true;
+    const poll = async () => {
+      try {
+        const [notifRes, ordRes] = await Promise.all([
+          botHubFetch<OrderNotificationsResponse>('/orders/notifications').catch(
+            (): OrderNotificationsResponse => ({}),
+          ),
+          botHubFetch<{ orders?: OrderRecord[] }>('/orders?limit=25'),
+        ]);
+        if (!active) return;
+        applyPendingSnapshot(ordRes.orders ?? [], notifRes, true);
+      } catch {
+        // Silent background poll retry on next interval.
+      }
+    };
+    const timer = window.setInterval(() => {
+      void poll();
+    }, 15_000);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+    };
+  }, [applyPendingSnapshot]);
 
   useEffect(() => {
     let active = true;
@@ -185,6 +337,168 @@ export default function BotOverviewTab({ onError }: BotOverviewTabProps) {
       active = false;
     };
   }, [fetchLogs, logBot]);
+
+  const clearOrderNotifications = async () => {
+    setBusyAction('clear-notifications');
+    try {
+      await botHubFetch('/orders/notifications/clear', { method: 'POST' });
+      setOrderNotifications((prev) => prev.map((n) => ({ ...n, unread: false })));
+      void message.success('Order notifications marked as read');
+    } catch (err) {
+      void message.error(err instanceof Error ? err.message : 'Failed to clear notifications');
+    } finally {
+      setBusyAction('');
+    }
+  };
+
+  const toggleClientBlock = async (
+    platform: 'telegram' | 'whatsapp' | 'both',
+    identifier: string,
+    blocked: boolean,
+    displayName?: string,
+  ) => {
+    setBusyAction(`block:${platform}:${identifier}`);
+    try {
+      await botHubFetch('/clients/block', {
+        method: 'POST',
+        body: JSON.stringify({ platform, identifier, blocked }),
+      });
+      const scope =
+        platform === 'both' ? 'both bots' : platform === 'telegram' ? 'Telegram' : 'WhatsApp';
+      void message.success(
+        `${blocked ? 'Blocked' : 'Unblocked'} ${displayName || identifier} on ${scope}`,
+      );
+      await loadClients();
+    } catch (err) {
+      void message.error(err instanceof Error ? err.message : 'Failed to update user block status');
+    } finally {
+      setBusyAction('');
+    }
+  };
+
+  const filteredClients = useMemo(() => {
+    const q = clientSearch.trim().toLowerCase();
+    return clients.filter((c) => {
+      if (clientPlatformFilter !== 'all' && c.platform !== clientPlatformFilter) return false;
+      if (!q) return true;
+      return (
+        (c.display_name || '').toLowerCase().includes(q) ||
+        (c.id || '').toLowerCase().includes(q) ||
+        (c.phone || '').toLowerCase().includes(q) ||
+        (c.username || '').toLowerCase().includes(q)
+      );
+    });
+  }, [clients, clientPlatformFilter, clientSearch]);
+
+  const unreadNotificationCount = useMemo(
+    () => orderNotifications.filter((n) => n.unread).length,
+    [orderNotifications],
+  );
+
+  const clientColumns: TableColumnsType<BotClientItem> = [
+    {
+      title: 'User',
+      key: 'display_name',
+      render: (_, row) => (
+        <div>
+          <div style={{ fontWeight: 500 }}>{row.display_name || row.id}</div>
+          {row.username && (
+            <Typography.Text type="secondary" style={{ fontSize: 11.5 }}>
+              @{row.username.replace(/^@/, '')}
+            </Typography.Text>
+          )}
+        </div>
+      ),
+    },
+    {
+      title: 'Platform',
+      dataIndex: 'platform',
+      key: 'platform',
+      width: 90,
+      render: (p: string) => (
+        <Tag color={p === 'telegram' ? 'blue' : 'green'}>{p === 'telegram' ? 'TG' : 'WA'}</Tag>
+      ),
+    },
+    {
+      title: 'ID / Phone',
+      key: 'identifier',
+      render: (_, row) => <Typography.Text code>{row.phone || row.id}</Typography.Text>,
+    },
+    {
+      title: 'VIP Orders',
+      dataIndex: 'vip_orders',
+      key: 'vip_orders',
+      width: 100,
+      render: (v?: number) => v ?? 0,
+    },
+    {
+      title: 'Status',
+      dataIndex: 'blocked',
+      key: 'status',
+      width: 100,
+      render: (blocked?: boolean) =>
+        blocked ? <Tag color="red">Blocked</Tag> : <Tag color="green">Active</Tag>,
+    },
+    {
+      title: 'Actions',
+      key: 'actions',
+      render: (_, row) => {
+        const singleKey = `block:${row.platform}:${row.id}`;
+        const bothKey = `block:both:${row.id}`;
+        return (
+          <Space size={6} wrap>
+            {row.blocked ? (
+              <Button
+                size="small"
+                type="primary"
+                icon={<CheckCircleOutlined aria-hidden />}
+                loading={busyAction === singleKey}
+                disabled={Boolean(busyAction)}
+                onClick={() =>
+                  void toggleClientBlock(row.platform, row.id, false, row.display_name)
+                }
+              >
+                Unblock
+              </Button>
+            ) : (
+              <Popconfirm
+                title={`Block ${row.display_name || row.id}?`}
+                description={`User will be blocked on ${row.platform === 'telegram' ? 'Telegram' : 'WhatsApp'}.`}
+                onConfirm={() =>
+                  void toggleClientBlock(row.platform, row.id, true, row.display_name)
+                }
+              >
+                <Button
+                  size="small"
+                  danger
+                  icon={<StopOutlined aria-hidden />}
+                  loading={busyAction === singleKey}
+                  disabled={Boolean(busyAction)}
+                >
+                  Block
+                </Button>
+              </Popconfirm>
+            )}
+            <Popconfirm
+              title={`Block ${row.display_name || row.id} on both bots?`}
+              description="Blocks this identifier on both Telegram and WhatsApp bots."
+              onConfirm={() => void toggleClientBlock('both', row.id, true, row.display_name)}
+            >
+              <Button
+                size="small"
+                danger
+                type="dashed"
+                loading={busyAction === bothKey}
+                disabled={Boolean(busyAction)}
+              >
+                Block on Both Bots
+              </Button>
+            </Popconfirm>
+          </Space>
+        );
+      },
+    },
+  ];
 
   const tgHoldValue = holdDrafts.telegram ?? overview?.telegram?.hold_message ?? '';
   const waHoldValue = holdDrafts.whatsapp ?? overview?.whatsapp?.hold_message ?? '';
@@ -628,6 +942,92 @@ export default function BotOverviewTab({ onError }: BotOverviewTabProps) {
         </Space>
       </Space>
 
+      {pendingOrders.length > 0 && (
+        <Alert
+          type="warning"
+          showIcon
+          icon={<BellOutlined aria-hidden />}
+          message={
+            <Space style={{ justifyContent: 'space-between', width: '100%' }} wrap>
+              <Space size={8}>
+                <Typography.Text strong>
+                  Pending VPN Order Requests ({pendingOrders.length})
+                </Typography.Text>
+                {unreadNotificationCount > 0 && (
+                  <Badge count={`${unreadNotificationCount} new`} color="volcano" />
+                )}
+              </Space>
+              {unreadNotificationCount > 0 && (
+                <Button
+                  size="small"
+                  loading={busyAction === 'clear-notifications'}
+                  onClick={() => void clearOrderNotifications()}
+                >
+                  Mark Read
+                </Button>
+              )}
+            </Space>
+          }
+          description={
+            <Space direction="vertical" style={{ width: '100%', marginTop: 8 }} size={8}>
+              {pendingOrders.map((ord) => {
+                const approveKey = `approve:${ord.platform}:${ord.order_id}`;
+                return (
+                  <div
+                    key={`${ord.platform}:${ord.order_id}`}
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      flexWrap: 'wrap',
+                      gap: 8,
+                      padding: '8px 10px',
+                      borderRadius: 8,
+                      border: '1px solid rgba(250, 173, 20, 0.35)',
+                      background: 'rgba(250, 173, 20, 0.06)',
+                    }}
+                  >
+                    <Space wrap size={8}>
+                      <Tag color={ord.platform === 'telegram' ? 'blue' : 'green'}>
+                        {ord.platform === 'telegram' ? 'TG' : 'WA'}
+                      </Tag>
+                      <Typography.Text code>{ord.order_id}</Typography.Text>
+                      {ord.order_type === 'renew' && <Tag color="purple">Renew</Tag>}
+                      <Typography.Text strong>{ord.customer || 'Customer'}</Typography.Text>
+                      <Typography.Text type="secondary">·</Typography.Text>
+                      <span>{ord.package || ord.pkg_name || ord.isp || 'VPN Package'}</span>
+                      <Tag color="geekblue">{ord.plan || ord.plan_label || 'Plan'}</Tag>
+                      {ord.pay_method && <Tag>{ord.pay_method}</Tag>}
+                    </Space>
+                    <Space size={6}>
+                      <Button
+                        type="primary"
+                        size="small"
+                        icon={<CheckOutlined aria-hidden />}
+                        loading={busyAction === approveKey}
+                        disabled={Boolean(busyAction)}
+                        onClick={() => void approveOrder(ord)}
+                      >
+                        Approve
+                      </Button>
+                      <Button
+                        danger
+                        size="small"
+                        icon={<CloseOutlined aria-hidden />}
+                        disabled={Boolean(busyAction)}
+                        onClick={() => setRejectModal({ open: true, order: ord, reason: '' })}
+                      >
+                        Reject
+                      </Button>
+                    </Space>
+                  </div>
+                );
+              })}
+            </Space>
+          }
+        />
+      )}
+
       <Row gutter={[12, 12]}>
         <Col xs={12} sm={6}>
           <Card size="small">
@@ -752,6 +1152,58 @@ export default function BotOverviewTab({ onError }: BotOverviewTabProps) {
           </Card>
         </Col>
       </Row>
+
+      <Card
+        size="small"
+        title={
+          <Space size={6}>
+            <TeamOutlined aria-hidden />
+            <span>Manage Bot Users (Block / Unblock)</span>
+            <Tag>{filteredClients.length}</Tag>
+          </Space>
+        }
+        extra={
+          <Space wrap size={6}>
+            <Segmented
+              size="small"
+              value={clientPlatformFilter}
+              onChange={(val) => setClientPlatformFilter(val as 'all' | 'whatsapp' | 'telegram')}
+              options={[
+                { label: 'All', value: 'all' },
+                { label: 'WhatsApp', value: 'whatsapp' },
+                { label: 'Telegram', value: 'telegram' },
+              ]}
+            />
+            <Input
+              size="small"
+              allowClear
+              aria-label="Search bot users"
+              prefix={<SearchOutlined aria-hidden />}
+              placeholder="Search name, phone, ID..."
+              value={clientSearch}
+              onChange={(e) => setClientSearch(e.target.value)}
+              style={{ width: 220 }}
+            />
+            <Button
+              size="small"
+              aria-label="Refresh bot users"
+              icon={<ReloadOutlined aria-hidden />}
+              loading={loadingClients}
+              onClick={() => void loadClients()}
+            />
+          </Space>
+        }
+      >
+        <Table<BotClientItem>
+          rowKey={(c) => `${c.platform}:${c.id}`}
+          columns={clientColumns}
+          dataSource={filteredClients}
+          loading={loadingClients}
+          size="small"
+          pagination={{ pageSize: 10 }}
+          scroll={{ x: 760 }}
+        />
+      </Card>
 
       <Modal
         title={`Reject Order ${rejectModal.order?.order_id || ''}`}
