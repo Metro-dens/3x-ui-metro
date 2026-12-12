@@ -24,6 +24,7 @@ import {
   PlayCircleOutlined,
   PoweroffOutlined,
   ReloadOutlined,
+  UserAddOutlined,
 } from '@ant-design/icons';
 
 import {
@@ -63,6 +64,15 @@ export default function BotOverviewTab({ onError }: BotOverviewTabProps) {
     order: OrderRecord | null;
     reason: string;
   }>({ open: false, order: null, reason: '' });
+
+  const [registerModal, setRegisterModal] = useState<{
+    open: boolean;
+    platform: 'whatsapp' | 'telegram';
+    identifier: string;
+    name: string;
+    username: string;
+    email: string;
+  }>({ open: false, platform: 'whatsapp', identifier: '', name: '', username: '', email: '' });
 
   const fetchOverviewAndOrders = useCallback(async () => {
     const [ov, ord] = await Promise.all([
@@ -433,6 +443,49 @@ export default function BotOverviewTab({ onError }: BotOverviewTabProps) {
   const stats = overview?.stats;
   const xui = overview?.xui;
 
+  const registerClient = async () => {
+    if (!registerModal.identifier.trim()) {
+      message.warning(
+        registerModal.platform === 'whatsapp'
+          ? 'Enter a WhatsApp mobile number (e.g. 94771234567 or 0771234567)'
+          : 'Enter a numeric Telegram User ID',
+      );
+      return;
+    }
+    setBusyAction('register-client');
+    try {
+      const res = await botHubFetch<{ ok?: boolean; id?: string; platform?: string }>(
+        '/clients/register',
+        {
+          method: 'POST',
+          body: JSON.stringify({
+            platform: registerModal.platform,
+            identifier: registerModal.identifier.trim(),
+            name: registerModal.name.trim(),
+            username: registerModal.username.trim(),
+            email: registerModal.email.trim(),
+          }),
+        },
+      );
+      message.success(
+        `Registered ${res?.platform || registerModal.platform} client: ${res?.id || registerModal.identifier.trim()}`,
+      );
+      setRegisterModal({
+        open: false,
+        platform: 'whatsapp',
+        identifier: '',
+        name: '',
+        username: '',
+        email: '',
+      });
+      await loadData();
+    } catch (err) {
+      message.error(err instanceof Error ? err.message : 'Failed to register client');
+    } finally {
+      setBusyAction('');
+    }
+  };
+
   return (
     <Space direction="vertical" style={{ width: '100%' }} size={16}>
       <Space style={{ justifyContent: 'space-between', width: '100%' }} wrap>
@@ -440,17 +493,36 @@ export default function BotOverviewTab({ onError }: BotOverviewTabProps) {
           Live power control, On-Hold mode, service health, logs, and recent orders across both
           bots.
         </Typography.Text>
-        <Button
-          size="small"
-          icon={<ReloadOutlined aria-hidden />}
-          loading={loading}
-          onClick={() => {
-            void loadData();
-            void loadLogs(logBot);
-          }}
-        >
-          Refresh Live Status
-        </Button>
+        <Space>
+          <Button
+            size="small"
+            type="primary"
+            icon={<UserAddOutlined aria-hidden />}
+            onClick={() =>
+              setRegisterModal({
+                open: true,
+                platform: 'whatsapp',
+                identifier: '',
+                name: '',
+                username: '',
+                email: '',
+              })
+            }
+          >
+            Register Client
+          </Button>
+          <Button
+            size="small"
+            icon={<ReloadOutlined aria-hidden />}
+            loading={loading}
+            onClick={() => {
+              void loadData();
+              void loadLogs(logBot);
+            }}
+          >
+            Refresh Live Status
+          </Button>
+        </Space>
       </Space>
 
       <Row gutter={[12, 12]}>
@@ -593,6 +665,99 @@ export default function BotOverviewTab({ onError }: BotOverviewTabProps) {
           onChange={(e) => setRejectModal({ ...rejectModal, reason: e.target.value })}
           placeholder="Optional rejection reason sent to customer (e.g. Unclear payment slip)"
         />
+      </Modal>
+
+      <Modal
+        title="Register Bot Client Manually"
+        open={registerModal.open}
+        okText="Register Client"
+        okButtonProps={{ loading: busyAction === 'register-client' }}
+        onCancel={() =>
+          setRegisterModal({
+            open: false,
+            platform: 'whatsapp',
+            identifier: '',
+            name: '',
+            username: '',
+            email: '',
+          })
+        }
+        onOk={() => void registerClient()}
+      >
+        <Space direction="vertical" style={{ width: '100%' }} size={12}>
+          <div>
+            <Typography.Text strong style={{ display: 'block', marginBottom: 6 }}>
+              Bot Platform
+            </Typography.Text>
+            <Segmented
+              block
+              value={registerModal.platform}
+              onChange={(val) =>
+                setRegisterModal({
+                  ...registerModal,
+                  platform: val as 'whatsapp' | 'telegram',
+                })
+              }
+              options={[
+                { label: 'WhatsApp (Mobile Number)', value: 'whatsapp' },
+                { label: 'Telegram (User ID)', value: 'telegram' },
+              ]}
+            />
+          </div>
+
+          <div>
+            <Typography.Text strong style={{ display: 'block', marginBottom: 4 }}>
+              {registerModal.platform === 'whatsapp'
+                ? 'Mobile Number (e.g. 94771234567 or 0771234567)'
+                : 'Telegram User ID (numeric)'}
+            </Typography.Text>
+            <Input
+              aria-label="Client identifier"
+              value={registerModal.identifier}
+              onChange={(e) => setRegisterModal({ ...registerModal, identifier: e.target.value })}
+              placeholder={registerModal.platform === 'whatsapp' ? '94771234567' : '5129167475'}
+            />
+          </div>
+
+          {registerModal.platform === 'telegram' && (
+            <Row gutter={8}>
+              <Col span={12}>
+                <Typography.Text type="secondary" style={{ display: 'block', marginBottom: 4 }}>
+                  First Name (optional)
+                </Typography.Text>
+                <Input
+                  aria-label="Customer first name"
+                  value={registerModal.name}
+                  onChange={(e) => setRegisterModal({ ...registerModal, name: e.target.value })}
+                  placeholder="Customer name"
+                />
+              </Col>
+              <Col span={12}>
+                <Typography.Text type="secondary" style={{ display: 'block', marginBottom: 4 }}>
+                  Username (optional)
+                </Typography.Text>
+                <Input
+                  aria-label="Telegram username"
+                  value={registerModal.username}
+                  onChange={(e) => setRegisterModal({ ...registerModal, username: e.target.value })}
+                  placeholder="@username"
+                />
+              </Col>
+            </Row>
+          )}
+
+          <div>
+            <Typography.Text type="secondary" style={{ display: 'block', marginBottom: 4 }}>
+              Link Existing 3x-ui Client Email (optional)
+            </Typography.Text>
+            <Input
+              aria-label="Existing 3x-ui client email"
+              value={registerModal.email}
+              onChange={(e) => setRegisterModal({ ...registerModal, email: e.target.value })}
+              placeholder="e.g. DialogZoomRouter-VIP-@User-123"
+            />
+          </div>
+        </Space>
       </Modal>
     </Space>
   );
