@@ -297,6 +297,7 @@ export default function AppSidebar() {
             icon: <Icon aria-hidden />,
             label: tab.title,
             children: settingsChildren,
+            popupClassName: 'sidebar-submenu-popup',
           };
         }
         if (tab.key === '/xray') {
@@ -305,6 +306,7 @@ export default function AppSidebar() {
             icon: <Icon aria-hidden />,
             label: tab.title,
             children: xrayChildren,
+            popupClassName: 'sidebar-submenu-popup',
           };
         }
         return { key: tab.key, icon: <Icon aria-hidden />, label: tab.title, title: '' };
@@ -357,7 +359,10 @@ export default function AppSidebar() {
       >
         <div className="sider-brand">
           <div className="brand-block">
-            <span className="brand-text">{railCollapsed ? '3X' : '3X-UI'}</span>
+            <span className="brand-emblem" aria-hidden>
+              3X
+            </span>
+            {!railCollapsed && <span className="brand-text">3X-UI</span>}
           </div>
           {!railCollapsed && (
             <div className="brand-actions">
@@ -426,6 +431,18 @@ export default function AppSidebar() {
           onClick={onMenuClick}
         />
         <div className="sider-footer">
+          {railCollapsed && (
+            <div className="sider-footer-actions">
+              <ThemeCycleButton
+                id="theme-cycle-rail"
+                mode={mode}
+                isDark={isDark}
+                isUltra={isUltra}
+                onCycle={() => cycleTheme('theme-cycle-rail')}
+                ariaLabel={themeLabel}
+              />
+            </div>
+          )}
           <VersionBadge version={panelVersion} collapsed={railCollapsed} />
         </div>
       </Layout.Sider>
@@ -434,7 +451,7 @@ export default function AppSidebar() {
         placement="left"
         closable={false}
         open={drawerOpen}
-        rootClassName={currentTheme}
+        rootClassName={`sidebar-drawer ${currentTheme}`}
         size="min(82vw, 320px)"
         styles={{
           wrapper: { padding: 0 },
@@ -445,6 +462,9 @@ export default function AppSidebar() {
       >
         <div className="drawer-header">
           <div className="brand-block">
+            <span className="brand-emblem" aria-hidden>
+              3X
+            </span>
             <span className="drawer-brand">3X-UI</span>
           </div>
           <div className="drawer-header-actions">
@@ -469,17 +489,18 @@ export default function AppSidebar() {
         </div>
         <button
           type="button"
-          className="sidebar-command-trigger"
+          className="sidebar-command-trigger drawer-command-trigger"
           onClick={() => {
             setDrawerOpen(false);
             openCommandPalette();
           }}
           aria-label={t('commandPalette.title') || 'Command Palette (Ctrl + K)'}
-          style={{ margin: '8px 12px 4px', width: 'calc(100% - 24px)' }}
         >
-          <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <span className="sidebar-command-left">
             <SearchOutlined aria-hidden className="sidebar-command-icon" />
-            <span>{t('commandPalette.search') || 'Search...'}</span>
+            <span className="sidebar-command-text">
+              {t('commandPalette.search') || 'Search...'}
+            </span>
           </span>
           <span className="sidebar-command-kbd">
             <span className="kbd-cmd">{SHORTCUT_MODIFIER}</span>

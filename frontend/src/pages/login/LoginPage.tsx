@@ -136,6 +136,14 @@ export default function LoginPage() {
     <ConfigProvider theme={antdThemeConfig}>
       {messageContextHolder}
       <Layout className={pageClass}>
+        <div className="login-ambient" aria-hidden="true">
+          <div className="login-orb login-orb-emerald" />
+          <div className="login-orb login-orb-cyan" />
+          <div className="login-orb login-orb-indigo" />
+          <div className="login-grid" />
+          <div className="login-vignette" />
+        </div>
+
         <Layout.Content className="login-content">
           <div className="login-toolbar">
             <Button
@@ -169,6 +177,7 @@ export default function LoginPage() {
                 size="large"
                 className="toolbar-btn"
                 aria-label={t('pages.settings.language')}
+                title={t('pages.settings.language')}
                 icon={<TranslationOutlined aria-hidden />}
               />
             </Popover>
@@ -182,17 +191,41 @@ export default function LoginPage() {
             ) : (
               <div className="login-card">
                 <div className="brand">
+                  <div className="brand-emblem" aria-hidden="true">
+                    <svg
+                      viewBox="0 0 32 32"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg"
+                      className="brand-emblem-svg"
+                    >
+                      <path
+                        d="M16 3.5L26.8 9.75V22.25L16 28.5L5.2 22.25V9.75L16 3.5Z"
+                        stroke="currentColor"
+                        strokeWidth="1.75"
+                        strokeLinejoin="round"
+                      />
+                      <path
+                        d="M11.5 11.5L20.5 20.5M20.5 11.5L11.5 20.5"
+                        stroke="currentColor"
+                        strokeWidth="2.1"
+                        strokeLinecap="round"
+                      />
+                      <circle cx="16" cy="16" r="2.25" fill="currentColor" />
+                    </svg>
+                  </div>
                   <span className="brand-name">3X-UI</span>
                   <span className="brand-accent" aria-hidden="true" />
                 </div>
-                <h2 className="welcome">
+
+                <h1 className="welcome" aria-live="off">
                   <b key={headlineIndex}>{headlineWords[headlineIndex]}</b>
-                </h2>
+                </h1>
 
                 <FormProvider {...methods}>
                   <Form
                     layout="vertical"
                     className="login-form"
+                    requiredMark={false}
                     onFinish={methods.handleSubmit(onSubmit)}
                   >
                     <FormField
@@ -229,6 +262,7 @@ export default function LoginPage() {
                         rules={{ validate: rhfZodValidate(TwoFactorCodeSchema) }}
                       >
                         <Input
+                          className="login-input-totp"
                           prefix={<KeyOutlined aria-hidden />}
                           autoComplete="one-time-code"
                           size="large"
@@ -241,6 +275,7 @@ export default function LoginPage() {
                       <Button
                         type="primary"
                         htmlType="submit"
+                        className="login-submit-btn"
                         loading={submitting}
                         size="large"
                         block

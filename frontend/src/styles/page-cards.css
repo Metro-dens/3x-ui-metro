@@ -5,13 +5,20 @@
 .settings-page .ant-card,
 .nodes-page .ant-card,
 .groups-page .ant-card,
-.api-docs-page .ant-card {
-  border-radius: 12px;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+.api-docs-page .ant-card,
+.bot-hub-page .ant-card,
+.hosts-page .ant-card {
+  border-radius: 14px;
+  background: var(--bg-card);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--surface-shadow);
   transition:
-    transform 0.2s ease,
-    box-shadow 0.25s ease,
-    border-color 0.2s ease;
+    transform 0.2s cubic-bezier(0.2, 0, 0, 1),
+    box-shadow 0.24s cubic-bezier(0.2, 0, 0, 1),
+    border-color 0.2s cubic-bezier(0.2, 0, 0, 1),
+    background-color 0.2s ease;
 }
 
 .index-page.is-dark .ant-card,
@@ -21,10 +28,13 @@
 .settings-page.is-dark .ant-card,
 .nodes-page.is-dark .ant-card,
 .groups-page.is-dark .ant-card,
-.api-docs-page.is-dark .ant-card {
+.api-docs-page.is-dark .ant-card,
+.bot-hub-page.is-dark .ant-card,
+.hosts-page.is-dark .ant-card {
   box-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.4),
-    inset 0 1px 0 rgba(255, 255, 255, 0.03);
+    0 1px 2px rgba(0, 0, 0, 0.48),
+    0 8px 24px rgba(0, 0, 0, 0.26),
+    inset 0 1px 0 rgba(255, 255, 255, 0.045);
 }
 
 .index-page.is-dark.is-ultra .ant-card,
@@ -34,10 +44,13 @@
 .settings-page.is-dark.is-ultra .ant-card,
 .nodes-page.is-dark.is-ultra .ant-card,
 .groups-page.is-dark.is-ultra .ant-card,
-.api-docs-page.is-dark.is-ultra .ant-card {
+.api-docs-page.is-dark.is-ultra .ant-card,
+.bot-hub-page.is-dark.is-ultra .ant-card,
+.hosts-page.is-dark.is-ultra .ant-card {
   box-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.6),
-    inset 0 1px 0 rgba(255, 255, 255, 0.025);
+    0 1px 2px rgba(0, 0, 0, 0.72),
+    0 8px 24px rgba(0, 0, 0, 0.48),
+    inset 0 1px 0 rgba(255, 255, 255, 0.032);
 }
 
 .index-page .ant-card.ant-card-hoverable:hover,
@@ -47,9 +60,12 @@
 .settings-page .ant-card.ant-card-hoverable:hover,
 .nodes-page .ant-card.ant-card-hoverable:hover,
 .groups-page .ant-card.ant-card-hoverable:hover,
-.api-docs-page .ant-card.ant-card-hoverable:hover {
+.api-docs-page .ant-card.ant-card-hoverable:hover,
+.bot-hub-page .ant-card.ant-card-hoverable:hover,
+.hosts-page .ant-card.ant-card-hoverable:hover {
   cursor: default;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+  border-color: var(--border-hover);
+  box-shadow: var(--surface-shadow-hover);
 }
 
 .index-page.is-dark .ant-card.ant-card-hoverable:hover,
@@ -59,10 +75,14 @@
 .settings-page.is-dark .ant-card.ant-card-hoverable:hover,
 .nodes-page.is-dark .ant-card.ant-card-hoverable:hover,
 .groups-page.is-dark .ant-card.ant-card-hoverable:hover,
-.api-docs-page.is-dark .ant-card.ant-card-hoverable:hover {
+.api-docs-page.is-dark .ant-card.ant-card-hoverable:hover,
+.bot-hub-page.is-dark .ant-card.ant-card-hoverable:hover,
+.hosts-page.is-dark .ant-card.ant-card-hoverable:hover {
+  border-color: rgba(59, 130, 246, 0.36);
   box-shadow:
-    0 8px 24px rgba(0, 0, 0, 0.5),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    0 12px 32px rgba(0, 0, 0, 0.56),
+    0 2px 8px rgba(0, 0, 0, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.075);
 }
 
 .index-page.is-dark.is-ultra .ant-card.ant-card-hoverable:hover,
@@ -72,10 +92,42 @@
 .settings-page.is-dark.is-ultra .ant-card.ant-card-hoverable:hover,
 .nodes-page.is-dark.is-ultra .ant-card.ant-card-hoverable:hover,
 .groups-page.is-dark.is-ultra .ant-card.ant-card-hoverable:hover,
-.api-docs-page.is-dark.is-ultra .ant-card.ant-card-hoverable:hover {
+.api-docs-page.is-dark.is-ultra .ant-card.ant-card-hoverable:hover,
+.bot-hub-page.is-dark.is-ultra .ant-card.ant-card-hoverable:hover,
+.hosts-page.is-dark.is-ultra .ant-card.ant-card-hoverable:hover {
+  border-color: rgba(59, 130, 246, 0.4);
   box-shadow:
-    0 8px 24px rgba(0, 0, 0, 0.75),
-    inset 0 1px 0 rgba(255, 255, 255, 0.03);
+    0 14px 36px rgba(0, 0, 0, 0.82),
+    0 2px 10px rgba(0, 0, 0, 0.56),
+    inset 0 1px 0 rgba(255, 255, 255, 0.055);
+}
+
+.index-page .ant-card .ant-card-head,
+.clients-page .ant-card .ant-card-head,
+.inbounds-page .ant-card .ant-card-head,
+.xray-page .ant-card .ant-card-head,
+.settings-page .ant-card .ant-card-head,
+.nodes-page .ant-card .ant-card-head,
+.groups-page .ant-card .ant-card-head,
+.api-docs-page .ant-card .ant-card-head,
+.bot-hub-page .ant-card .ant-card-head,
+.hosts-page .ant-card .ant-card-head {
+  background: transparent;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.index-page .ant-card .ant-card-head-title,
+.clients-page .ant-card .ant-card-head-title,
+.inbounds-page .ant-card .ant-card-head-title,
+.xray-page .ant-card .ant-card-head-title,
+.settings-page .ant-card .ant-card-head-title,
+.nodes-page .ant-card .ant-card-head-title,
+.groups-page .ant-card .ant-card-head-title,
+.api-docs-page .ant-card .ant-card-head-title,
+.bot-hub-page .ant-card .ant-card-head-title,
+.hosts-page .ant-card .ant-card-head-title {
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
 .index-page .ant-card .ant-card-actions,
@@ -85,50 +137,24 @@
 .settings-page .ant-card .ant-card-actions,
 .nodes-page .ant-card .ant-card-actions,
 .groups-page .ant-card .ant-card-actions,
-.api-docs-page .ant-card .ant-card-actions {
-  background: transparent;
-}
-
-/* Hosts page shares the same card styling + hover shadows (without the default
-   antd hoverable pointer/blur), matching Clients/Inbounds/etc. */
-.hosts-page .ant-card {
-  border-radius: 12px;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
-  transition:
-    transform 0.2s ease,
-    box-shadow 0.25s ease,
-    border-color 0.2s ease;
-}
-
-.hosts-page.is-dark .ant-card {
-  box-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.4),
-    inset 0 1px 0 rgba(255, 255, 255, 0.03);
-}
-
-.hosts-page.is-dark.is-ultra .ant-card {
-  box-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.6),
-    inset 0 1px 0 rgba(255, 255, 255, 0.025);
-}
-
-.hosts-page .ant-card.ant-card-hoverable:hover {
-  cursor: default;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
-}
-
-.hosts-page.is-dark .ant-card.ant-card-hoverable:hover {
-  box-shadow:
-    0 8px 24px rgba(0, 0, 0, 0.5),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04);
-}
-
-.hosts-page.is-dark.is-ultra .ant-card.ant-card-hoverable:hover {
-  box-shadow:
-    0 8px 24px rgba(0, 0, 0, 0.75),
-    inset 0 1px 0 rgba(255, 255, 255, 0.03);
-}
-
+.api-docs-page .ant-card .ant-card-actions,
+.bot-hub-page .ant-card .ant-card-actions,
 .hosts-page .ant-card .ant-card-actions {
   background: transparent;
+  border-top: 1px solid var(--border-subtle);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .index-page .ant-card,
+  .clients-page .ant-card,
+  .inbounds-page .ant-card,
+  .xray-page .ant-card,
+  .settings-page .ant-card,
+  .nodes-page .ant-card,
+  .groups-page .ant-card,
+  .api-docs-page .ant-card,
+  .bot-hub-page .ant-card,
+  .hosts-page .ant-card {
+    transition: none;
+  }
 }

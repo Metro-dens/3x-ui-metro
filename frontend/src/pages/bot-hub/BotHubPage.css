@@ -1,64 +1,394 @@
+/* Bot Hub page — modern SaaS control center styling across Light, Dark, and Ultra-Dark. */
+
+.bot-hub-page {
+  --bh-accent: var(--ant-color-primary);
+  --bh-radius: 14px;
+  --bh-ease: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Light defaults */
+  --bh-card-border: rgba(15, 23, 42, 0.08);
+  --bh-card-border-hover: color-mix(in srgb, var(--bh-accent) 32%, rgba(15, 23, 42, 0.14));
+  --bh-card-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.03);
+  --bh-card-shadow-hover:
+    0 10px 26px -10px rgba(15, 23, 42, 0.12), 0 2px 6px rgba(15, 23, 42, 0.05);
+  --bh-card-top-edge: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--bh-accent) 24%, rgba(255, 255, 255, 0.9)) 50%,
+    transparent 100%
+  );
+  --bh-tab-bar-bg: rgba(255, 255, 255, 0.72);
+  --bh-tab-active-bg: color-mix(in srgb, var(--bh-accent) 10%, #ffffff);
+  --bh-alert-bg: linear-gradient(
+    135deg,
+    rgba(255, 251, 235, 0.98) 0%,
+    rgba(254, 243, 199, 0.78) 100%
+  );
+  --bh-alert-border: rgba(217, 119, 6, 0.35);
+  --bh-alert-glow: 0 8px 24px -10px rgba(217, 119, 6, 0.24);
+  --bh-list-border: rgba(15, 23, 42, 0.1);
+  --bh-list-bg: rgba(15, 23, 42, 0.02);
+  --bh-row-hover: color-mix(in srgb, var(--bh-accent) 7%, transparent);
+  --bh-term-bg: #0b0f17;
+  --bh-term-border: rgba(15, 23, 42, 0.24);
+  --bh-term-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 4px 16px rgba(15, 23, 42, 0.14);
+}
+
+body.light .bot-hub-page {
+  --bh-card-border: rgba(15, 23, 42, 0.08);
+}
+
+body.dark .bot-hub-page,
+.bot-hub-page.is-dark {
+  --bh-card-border: rgba(255, 255, 255, 0.08);
+  --bh-card-border-hover: color-mix(in srgb, var(--bh-accent) 42%, rgba(255, 255, 255, 0.16));
+  --bh-card-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.45), 0 6px 20px rgba(0, 0, 0, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --bh-card-shadow-hover:
+    0 12px 30px -10px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --bh-card-top-edge: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--bh-accent) 42%, rgba(255, 255, 255, 0.2)) 50%,
+    transparent 100%
+  );
+  --bh-tab-bar-bg: rgba(255, 255, 255, 0.035);
+  --bh-tab-active-bg: color-mix(in srgb, var(--bh-accent) 16%, rgba(255, 255, 255, 0.04));
+  --bh-alert-bg: linear-gradient(135deg, rgba(245, 158, 11, 0.14) 0%, rgba(217, 119, 6, 0.06) 100%);
+  --bh-alert-border: rgba(245, 158, 11, 0.42);
+  --bh-alert-glow: 0 10px 30px -12px rgba(245, 158, 11, 0.35);
+  --bh-list-border: rgba(255, 255, 255, 0.09);
+  --bh-list-bg: rgba(255, 255, 255, 0.02);
+  --bh-row-hover: color-mix(in srgb, var(--bh-accent) 12%, transparent);
+  --bh-term-bg: #080c14;
+  --bh-term-border: rgba(255, 255, 255, 0.1);
+  --bh-term-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 6px 20px rgba(0, 0, 0, 0.45);
+}
+
+[data-theme='ultra-dark'] .bot-hub-page,
+.bot-hub-page.is-dark.is-ultra {
+  --bh-card-border: rgba(255, 255, 255, 0.065);
+  --bh-card-border-hover: color-mix(in srgb, var(--bh-accent) 48%, rgba(255, 255, 255, 0.14));
+  --bh-card-shadow: 0 1px 3px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.035);
+  --bh-card-shadow-hover:
+    0 14px 36px -8px rgba(0, 0, 0, 0.92), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  --bh-tab-bar-bg: rgba(255, 255, 255, 0.025);
+  --bh-tab-active-bg: color-mix(in srgb, var(--bh-accent) 18%, rgba(255, 255, 255, 0.02));
+  --bh-alert-bg: linear-gradient(135deg, rgba(245, 158, 11, 0.16) 0%, rgba(180, 83, 9, 0.06) 100%);
+  --bh-alert-border: rgba(245, 158, 11, 0.48);
+  --bh-alert-glow: 0 10px 32px -10px rgba(245, 158, 11, 0.4);
+  --bh-list-border: rgba(255, 255, 255, 0.07);
+  --bh-list-bg: rgba(255, 255, 255, 0.015);
+  --bh-term-bg: #04060a;
+  --bh-term-border: rgba(255, 255, 255, 0.085);
+  --bh-term-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 8px 24px rgba(0, 0, 0, 0.7);
+}
+
+/* Ensure the inner AntD layout inherits the shell canvas backdrop */
+.bot-hub-page .ant-layout,
+.bot-hub-page .ant-layout-content {
+  background: transparent;
+}
+
 .bot-hub-content {
-  padding: 20px 24px 40px;
+  padding: 22px 24px 44px;
   min-height: 100vh;
 }
 
 @media (max-width: 768px) {
   .bot-hub-content {
-    padding: 12px 12px 28px;
+    padding: 64px 12px 32px;
   }
 }
+
+/* — Header — */
 
 .bot-hub-header {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  margin-bottom: 16px;
+  margin-bottom: 18px;
 }
+
+.bot-hub-header .ant-typography {
+  letter-spacing: -0.02em;
+}
+
+.bot-hub-header .anticon-robot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  font-size: 18px;
+  vertical-align: middle;
+  color: var(--bh-accent);
+  background: color-mix(in srgb, var(--bh-accent) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--bh-accent) 26%, transparent);
+}
+
+/* — Modern Tab Header — */
+
+.bot-hub-page .ant-tabs > .ant-tabs-nav {
+  margin-bottom: 18px;
+  padding: 5px 8px;
+  border-radius: 12px;
+  border: 1px solid var(--bh-card-border);
+  background: var(--bh-tab-bar-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.bot-hub-page .ant-tabs > .ant-tabs-nav::before {
+  display: none;
+}
+
+.bot-hub-page .ant-tabs .ant-tabs-tab {
+  margin: 0 4px 0 0;
+  padding: 7px 14px;
+  border-radius: 9px;
+  font-weight: 500;
+  transition:
+    background-color 150ms var(--bh-ease),
+    color 150ms var(--bh-ease);
+}
+
+.bot-hub-page .ant-tabs .ant-tabs-tab:hover {
+  background: var(--bh-row-hover);
+}
+
+.bot-hub-page .ant-tabs .ant-tabs-tab-active {
+  background: var(--bh-tab-active-bg);
+}
+
+.bot-hub-page .ant-tabs .ant-tabs-tab-btn > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.bot-hub-page .ant-tabs .ant-tabs-ink-bar {
+  height: 2.5px;
+  border-radius: 999px;
+}
+
+/* — Elevated Cards & KPI Stats — */
+
+.bot-hub-page .ant-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--bh-radius);
+  border: 1px solid var(--bh-card-border);
+  box-shadow: var(--bh-card-shadow);
+  transition:
+    border-color 180ms var(--bh-ease),
+    box-shadow 200ms var(--bh-ease),
+    transform 180ms var(--bh-ease);
+}
+
+.bot-hub-page .ant-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  background: var(--bh-card-top-edge);
+  opacity: 0.8;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.bot-hub-page .ant-card:hover {
+  border-color: var(--bh-card-border-hover);
+  box-shadow: var(--bh-card-shadow-hover);
+}
+
+.bot-hub-page .ant-card-head {
+  border-bottom-color: var(--bh-card-border);
+  min-height: 44px;
+}
+
+.bot-hub-page .ant-card-head-title {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.bot-hub-page .ant-statistic-title {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.bot-hub-page .ant-statistic-content {
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+/* — Live Status Badges & Tags — */
+
+.bot-hub-page .ant-tag {
+  border-radius: 999px;
+  font-weight: 500;
+  padding-inline: 9px;
+  font-variant-numeric: tabular-nums;
+}
+
+.bot-hub-page .ant-tag-green {
+  box-shadow: 0 0 10px -2px color-mix(in srgb, var(--ant-color-success) 35%, transparent);
+}
+
+.bot-hub-page .ant-tag-gold,
+.bot-hub-page .ant-tag-orange {
+  box-shadow: 0 0 10px -2px color-mix(in srgb, var(--ant-color-warning) 32%, transparent);
+}
+
+.bot-hub-page .ant-tag-red {
+  box-shadow: 0 0 10px -2px color-mix(in srgb, var(--ant-color-error) 32%, transparent);
+}
+
+/* — Prominent Live Pending Order Alerts — */
+
+.bot-hub-page .ant-alert-warning {
+  position: relative;
+  border-radius: var(--bh-radius);
+  border: 1px solid var(--bh-alert-border);
+  border-inline-start: 4px solid var(--ant-color-warning);
+  background: var(--bh-alert-bg);
+  box-shadow: var(--bh-alert-glow);
+  padding: 14px 16px;
+}
+
+.bot-hub-page .ant-alert-warning .ant-alert-icon {
+  font-size: 18px;
+  margin-top: 2px;
+  animation: bhBellPulse 2.4s ease-in-out infinite;
+}
+
+@keyframes bhBellPulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 0.8;
+  }
+}
+
+.bot-hub-page .ant-alert-warning .ant-alert-description > .ant-space > .ant-space-item > div {
+  transition:
+    transform 150ms var(--bh-ease),
+    border-color 150ms var(--bh-ease),
+    box-shadow 150ms var(--bh-ease);
+}
+
+.bot-hub-page .ant-alert-warning .ant-alert-description > .ant-space > .ant-space-item > div:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px -6px rgba(245, 158, 11, 0.35);
+}
+
+/* — Tables inside Bot Hub — */
+
+.bot-hub-page .ant-table-wrapper .ant-table-thead > tr > th {
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ant-color-text-secondary);
+}
+
+.bot-hub-page .ant-table-wrapper .ant-table-tbody > tr > td {
+  font-variant-numeric: tabular-nums;
+  transition: background-color 140ms var(--bh-ease);
+}
+
+/* — Terminal-Styled Dark Log Viewer — */
 
 .bot-hub-log-pre {
   margin: 0;
-  padding: 12px 14px;
+  padding: 14px 16px;
   height: 360px;
   overflow: auto;
-  border-radius: 8px;
-  background: #0d1117;
-  color: #e6edf3;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  border-radius: 10px;
+  border: 1px solid var(--bh-term-border);
+  background: var(--bh-term-bg);
+  color: #dbe7f5;
+  box-shadow: var(--bh-term-shadow);
+  font-family:
+    'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 12px;
-  line-height: 1.5;
+  line-height: 1.6;
+  font-variant-numeric: tabular-nums;
   white-space: pre-wrap;
-  word-break: break-all;
+  word-break: break-word;
+  tab-size: 2;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.28) transparent;
 }
+
+.bot-hub-log-pre::selection {
+  background: color-mix(in srgb, var(--ant-color-primary) 42%, transparent);
+  color: #ffffff;
+}
+
+.bot-hub-log-pre::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+.bot-hub-log-pre::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.bot-hub-log-pre::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.26);
+  border-radius: 999px;
+}
+
+.bot-hub-log-pre::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.45);
+}
+
+/* — Media Preview, Client Picker & Scroll Lists — */
 
 .bot-hub-preview-media {
   width: 100%;
   max-height: 240px;
   object-fit: contain;
-  border-radius: 10px;
-  background: #0b0f14;
+  border-radius: 12px;
+  border: 1px solid var(--bh-card-border);
+  background: var(--bh-term-bg);
+  box-shadow: var(--bh-card-shadow);
   display: block;
 }
 
 .bot-hub-client-list {
   max-height: 220px;
   overflow-y: auto;
-  border: 1px solid rgba(128, 128, 128, 0.25);
-  border-radius: 8px;
-  padding: 4px;
+  border: 1px solid var(--bh-list-border);
+  border-radius: 10px;
+  background: var(--bh-list-bg);
+  padding: 5px;
+  scrollbar-width: thin;
 }
 
 .bot-hub-client-row {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 6px 8px;
-  border-radius: 6px;
+  padding: 7px 10px;
+  border-radius: 8px;
   cursor: pointer;
+  transition: background-color 140ms var(--bh-ease);
 }
 
 .bot-hub-client-row:hover {
-  background: rgba(128, 128, 128, 0.12);
+  background: var(--bh-row-hover);
 }
 
 .bot-hub-scroll-list {
@@ -67,4 +397,18 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
+  padding-inline-end: 2px;
+  scrollbar-width: thin;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bot-hub-page .ant-alert-warning .ant-alert-icon {
+    animation: none;
+  }
+
+  .bot-hub-page .ant-card,
+  .bot-hub-page .ant-alert-warning .ant-alert-description > .ant-space > .ant-space-item > div {
+    transition: none;
+    transform: none;
+  }
 }

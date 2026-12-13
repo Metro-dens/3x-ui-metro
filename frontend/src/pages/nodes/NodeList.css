@@ -1,22 +1,223 @@
+/* Multi-Node view — sleek SaaS cards, status pulse glow, and crisp metric chips
+   across Light, Dark, and Ultra-Dark themes. */
+
+.nodes-page {
+  --nd-accent: var(--ant-color-primary);
+  --nd-radius: 14px;
+  --nd-ease: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Light defaults */
+  --nd-card-border: rgba(15, 23, 42, 0.08);
+  --nd-card-border-hover: color-mix(in srgb, var(--nd-accent) 34%, rgba(15, 23, 42, 0.14));
+  --nd-card-bg: rgba(255, 255, 255, 0.92);
+  --nd-card-hover-bg: #ffffff;
+  --nd-card-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.03);
+  --nd-card-shadow-hover:
+    0 10px 26px -10px rgba(15, 23, 42, 0.12), 0 2px 6px rgba(15, 23, 42, 0.05);
+  --nd-card-top-edge: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--nd-accent) 26%, rgba(255, 255, 255, 0.9)) 50%,
+    transparent 100%
+  );
+  --nd-chip-bg: rgba(15, 23, 42, 0.035);
+  --nd-row-hover: color-mix(in srgb, var(--nd-accent) 5%, transparent);
+}
+
+body.light .nodes-page {
+  --nd-card-border: rgba(15, 23, 42, 0.08);
+}
+
+body.dark .nodes-page,
+.nodes-page.is-dark {
+  --nd-card-border: rgba(255, 255, 255, 0.08);
+  --nd-card-border-hover: color-mix(in srgb, var(--nd-accent) 44%, rgba(255, 255, 255, 0.16));
+  --nd-card-bg: rgba(255, 255, 255, 0.028);
+  --nd-card-hover-bg: rgba(255, 255, 255, 0.048);
+  --nd-card-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.45), 0 6px 20px rgba(0, 0, 0, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --nd-card-shadow-hover:
+    0 12px 30px -10px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --nd-card-top-edge: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--nd-accent) 42%, rgba(255, 255, 255, 0.22)) 50%,
+    transparent 100%
+  );
+  --nd-chip-bg: rgba(255, 255, 255, 0.045);
+  --nd-row-hover: color-mix(in srgb, var(--nd-accent) 8%, transparent);
+}
+
+[data-theme='ultra-dark'] .nodes-page,
+.nodes-page.is-dark.is-ultra {
+  --nd-card-border: rgba(255, 255, 255, 0.065);
+  --nd-card-border-hover: color-mix(in srgb, var(--nd-accent) 50%, rgba(255, 255, 255, 0.14));
+  --nd-card-bg: rgba(255, 255, 255, 0.02);
+  --nd-card-hover-bg: rgba(255, 255, 255, 0.04);
+  --nd-card-shadow: 0 1px 3px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.035);
+  --nd-card-shadow-hover:
+    0 14px 34px -8px rgba(0, 0, 0, 0.92), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  --nd-chip-bg: rgba(255, 255, 255, 0.035);
+  --nd-row-hover: color-mix(in srgb, var(--nd-accent) 10%, transparent);
+}
+
+/* — Elevated Page & Summary Cards — */
+
+.nodes-page .ant-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--nd-radius);
+  border: 1px solid var(--nd-card-border);
+  box-shadow: var(--nd-card-shadow);
+}
+
+.nodes-page .ant-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  background: var(--nd-card-top-edge);
+  opacity: 0.82;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.nodes-page .summary-card .ant-statistic-title {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.nodes-page .summary-card .ant-statistic-content {
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+/* — Toolbar — */
+
 .toolbar {
-  margin-bottom: 12px;
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--nd-card-border, var(--ant-color-border-secondary));
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* — Luminous Status Pulse / Glow — */
+
+.nodes-page .online-dot,
+.card-stats .online-dot {
+  position: relative;
+  width: 8px;
+  height: 8px;
+  background: var(--ant-color-success);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--ant-color-success) 70%, transparent);
+  animation: ndOnlinePulse 2s cubic-bezier(0.2, 0, 0, 1) infinite;
+}
+
+.nodes-page .xray-error-dot,
+.card-stats .xray-error-dot {
+  position: relative;
+  width: 8px;
+  height: 8px;
+  background: #8b5cf6;
+  box-shadow: 0 0 8px rgba(139, 92, 246, 0.7);
+  animation: ndXrayPulse 2s cubic-bezier(0.2, 0, 0, 1) infinite;
+}
+
+.nodes-page .ant-badge-status-error {
+  box-shadow: 0 0 7px color-mix(in srgb, var(--ant-color-error) 60%, transparent);
+}
+
+@keyframes ndOnlinePulse {
+  0% {
+    box-shadow:
+      0 0 6px color-mix(in srgb, var(--ant-color-success) 75%, transparent),
+      0 0 0 0 color-mix(in srgb, var(--ant-color-success) 55%, transparent);
+  }
+  70% {
+    box-shadow:
+      0 0 8px color-mix(in srgb, var(--ant-color-success) 55%, transparent),
+      0 0 0 6px color-mix(in srgb, var(--ant-color-success) 0%, transparent);
+  }
+  100% {
+    box-shadow:
+      0 0 6px color-mix(in srgb, var(--ant-color-success) 75%, transparent),
+      0 0 0 0 color-mix(in srgb, var(--ant-color-success) 0%, transparent);
+  }
+}
+
+@keyframes ndXrayPulse {
+  0% {
+    box-shadow:
+      0 0 6px rgba(139, 92, 246, 0.75),
+      0 0 0 0 rgba(139, 92, 246, 0.55);
+  }
+  70% {
+    box-shadow:
+      0 0 8px rgba(139, 92, 246, 0.55),
+      0 0 0 6px rgba(139, 92, 246, 0);
+  }
+  100% {
+    box-shadow:
+      0 0 6px rgba(139, 92, 246, 0.75),
+      0 0 0 0 rgba(139, 92, 246, 0);
+  }
+}
+
+/* — Desktop Table & Metric Chips — */
+
+.nodes-page .ant-table-wrapper .ant-table-thead > tr > th {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ant-color-text-secondary);
+}
+
+.nodes-page .ant-table-wrapper .ant-table-tbody > tr > td {
+  font-variant-numeric: tabular-nums;
+  transition: background-color 140ms var(--nd-ease);
+}
+
+.nodes-page .ant-table-wrapper .ant-table-tbody > tr:hover > td {
+  background: var(--nd-row-hover);
+}
+
+.nodes-page .ant-tag {
+  border-radius: 999px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.nodes-page .client-count-tag {
+  padding: 1px 7px !important;
+  font-size: 11.5px;
+  line-height: 18px;
 }
 
 .name-cell {
   display: flex;
   flex-direction: column;
+  gap: 2px;
 }
 
 .name-cell .name {
-  font-weight: 500;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
 .name-cell .remark {
   font-size: 12px;
-  opacity: 0.65;
+  color: var(--ant-color-text-secondary);
+  opacity: 0.85;
 }
 
 .address-header {
@@ -29,20 +230,34 @@
   cursor: pointer;
   font-size: 14px;
   opacity: 0.7;
+  padding: 2px;
+  border-radius: 5px;
+  transition:
+    opacity 150ms ease,
+    color 150ms ease;
 }
 
 .ip-toggle-icon:hover {
   opacity: 1;
+  color: var(--ant-color-primary);
 }
 
 .address-hidden {
   filter: blur(5px);
-  transition: filter 0.2s ease;
+  user-select: none;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12.5px;
+  transition: filter 200ms ease;
 }
 
 .address-visible {
   filter: none;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12.5px;
+  transition: filter 200ms ease;
 }
+
+/* — Sleek Multi-Node Cards — */
 
 .node-cards {
   display: flex;
@@ -52,36 +267,66 @@
 }
 
 .node-card {
-  border: 1px solid var(--ant-color-border-secondary);
-  border-radius: 10px;
-  padding: 12px;
-  background: var(--ant-color-fill-quaternary);
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--nd-card-border, var(--ant-color-border-secondary));
+  border-radius: 13px;
+  padding: 14px 16px;
+  background: var(--nd-card-bg, var(--ant-color-fill-quaternary));
+  box-shadow: var(--nd-card-shadow, none);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
+  transition:
+    border-color 180ms var(--nd-ease, ease),
+    background-color 180ms var(--nd-ease, ease),
+    box-shadow 200ms var(--nd-ease, ease),
+    transform 180ms var(--nd-ease, ease);
+}
+
+.node-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  background: var(--nd-card-top-edge, none);
+  opacity: 0.75;
+  pointer-events: none;
+}
+
+.node-card:hover {
+  border-color: var(--nd-card-border-hover, var(--ant-color-border));
+  background: var(--nd-card-hover-bg, var(--ant-color-fill-tertiary));
+  box-shadow: var(--nd-card-shadow-hover, none);
+  transform: translateY(-1px);
 }
 
 .card-head {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
   cursor: pointer;
   user-select: none;
 }
 
 .card-expand {
   font-size: 12px;
-  opacity: 0.6;
-  transition: transform 150ms ease;
+  opacity: 0.65;
+  transition:
+    transform 160ms var(--nd-ease, ease),
+    color 160ms ease;
   flex-shrink: 0;
 }
 
 .card-expand.is-expanded {
   transform: rotate(90deg);
+  color: var(--ant-color-primary);
+  opacity: 1;
 }
 
 .node-name {
   font-weight: 600;
+  letter-spacing: -0.01em;
   flex: 1;
   min-width: 0;
   overflow: hidden;
@@ -97,64 +342,110 @@
 }
 
 .row-action-trigger {
-  font-size: 20px;
+  font-size: 19px;
   cursor: pointer;
+  opacity: 0.78;
+  transition:
+    opacity 150ms ease,
+    color 150ms ease;
 }
+
+.row-action-trigger:hover {
+  opacity: 1;
+  color: var(--ant-color-primary);
+}
+
+/* — Node Stats Modal Chips (renders inside Modal portal) — */
 
 .card-stats {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 
 .stat-row {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--ant-color-border-secondary);
+}
+
+.stat-row:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
 }
 
 .stat-label {
-  font-size: 10px;
+  font-size: 10.5px;
+  font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
-  opacity: 0.6;
-  min-width: 96px;
+  letter-spacing: 0.05em;
+  color: var(--ant-color-text-secondary);
+  min-width: 100px;
   flex-shrink: 0;
 }
 
 .card-stats .ant-tag {
   margin: 0;
+  border-radius: 999px;
+  padding: 1px 9px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
 }
 
 .card-history {
   margin-top: 4px;
-  padding-top: 8px;
-  border-top: 1px solid var(--ant-color-border-secondary);
+  padding-top: 10px;
+  border-top: 1px solid var(--nd-card-border, var(--ant-color-border-secondary));
 }
 
 .card-empty {
   text-align: center;
   color: var(--ant-color-text-secondary);
-  padding: 24px 12px;
+  padding: 32px 12px;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 8px;
 }
 
+/* — Network Speed Metric Chip — */
+
 .node-network-speed {
   display: inline-grid;
-  row-gap: 2px;
+  row-gap: 3px;
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: var(--nd-chip-bg, var(--ant-color-fill-quaternary));
+  border: 1px solid var(--nd-card-border, var(--ant-color-border-secondary));
   text-align: start;
   line-height: 1.25;
+  font-size: 12px;
 }
 
 .node-network-direction {
   display: grid;
   grid-template-columns: 1em auto;
-  column-gap: 4px;
+  column-gap: 5px;
   align-items: center;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nodes-page .online-dot,
+  .card-stats .online-dot,
+  .nodes-page .xray-error-dot,
+  .card-stats .xray-error-dot {
+    animation: none;
+  }
+
+  .node-card,
+  .node-card:hover,
+  .card-expand {
+    transition: none;
+    transform: none;
+  }
 }

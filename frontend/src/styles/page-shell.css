@@ -1,3 +1,107 @@
+/* Global theme design tokens & smooth rendering */
+:root {
+  --bg-page: #f6f8fb;
+  --bg-card: rgba(255, 255, 255, 0.88);
+  --bg-card-solid: #ffffff;
+  --bg-elevated: rgba(255, 255, 255, 0.94);
+  --bg-sticky: rgba(246, 248, 251, 0.82);
+  --border-subtle: rgba(15, 23, 42, 0.08);
+  --border-strong: rgba(15, 23, 42, 0.14);
+  --border-hover: rgba(37, 99, 235, 0.3);
+  --accent-glow: rgba(37, 99, 235, 0.075);
+  --accent-glow-secondary: rgba(16, 185, 129, 0.055);
+  --surface-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 14px rgba(15, 23, 42, 0.03);
+  --surface-shadow-hover: 0 10px 28px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04);
+  --scrollbar-thumb: rgba(15, 23, 42, 0.18);
+  --scrollbar-thumb-hover: rgba(15, 23, 42, 0.32);
+  --scrollbar-track: transparent;
+}
+
+body.dark {
+  --bg-page: #0b0f17;
+  --bg-card: rgba(17, 24, 39, 0.78);
+  --bg-card-solid: #111827;
+  --bg-elevated: rgba(24, 34, 52, 0.9);
+  --bg-sticky: rgba(11, 15, 23, 0.78);
+  --border-subtle: rgba(148, 163, 184, 0.12);
+  --border-strong: rgba(148, 163, 184, 0.2);
+  --border-hover: rgba(59, 130, 246, 0.38);
+  --accent-glow: rgba(59, 130, 246, 0.13);
+  --accent-glow-secondary: rgba(16, 185, 129, 0.08);
+  --surface-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.48), 0 8px 24px rgba(0, 0, 0, 0.26),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --surface-shadow-hover:
+    0 12px 32px rgba(0, 0, 0, 0.56), 0 2px 8px rgba(0, 0, 0, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.075);
+  --scrollbar-thumb: rgba(148, 163, 184, 0.24);
+  --scrollbar-thumb-hover: rgba(148, 163, 184, 0.42);
+}
+
+html[data-theme='ultra-dark'] body.dark {
+  --bg-page: #05070a;
+  --bg-card: rgba(12, 16, 24, 0.84);
+  --bg-card-solid: #0c1018;
+  --bg-elevated: rgba(18, 24, 38, 0.92);
+  --bg-sticky: rgba(5, 7, 10, 0.84);
+  --border-subtle: rgba(148, 163, 184, 0.09);
+  --border-strong: rgba(148, 163, 184, 0.16);
+  --border-hover: rgba(59, 130, 246, 0.4);
+  --accent-glow: rgba(59, 130, 246, 0.1);
+  --accent-glow-secondary: rgba(16, 185, 129, 0.06);
+  --surface-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.72), 0 8px 24px rgba(0, 0, 0, 0.48),
+    inset 0 1px 0 rgba(255, 255, 255, 0.03);
+  --surface-shadow-hover:
+    0 14px 36px rgba(0, 0, 0, 0.82), 0 2px 10px rgba(0, 0, 0, 0.58),
+    inset 0 1px 0 rgba(255, 255, 255, 0.055);
+  --scrollbar-thumb: rgba(148, 163, 184, 0.2);
+  --scrollbar-thumb-hover: rgba(148, 163, 184, 0.36);
+}
+
+html,
+body {
+  background-color: var(--bg-page);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* Pause transitions while theme-toggle hover suppression is active. */
+html[data-theme-animations='off'] *,
+html[data-theme-animations='off'] *::before,
+html[data-theme-animations='off'] *::after {
+  transition: none !important;
+}
+
+/* Refined cross-browser scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--scrollbar-track);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: 999px;
+  border: 1.5px solid transparent;
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
+  background-clip: content-box;
+}
+
+/* Panel page shells with subtle ambient gradient backdrop */
 .index-page,
 .clients-page,
 .inbounds-page,
@@ -6,11 +110,16 @@
 .nodes-page,
 .groups-page,
 .api-docs-page,
-.bot-hub-page {
-  --bg-page: #e6e8ec;
-  --bg-card: #ffffff;
+.bot-hub-page,
+.hosts-page {
+  --bg-page: #f6f8fb;
+  --bg-card: rgba(255, 255, 255, 0.88);
   min-height: 100vh;
-  background: var(--bg-page);
+  background-color: var(--bg-page);
+  background-image:
+    radial-gradient(920px circle at 14% -8%, var(--accent-glow), transparent 56%),
+    radial-gradient(720px circle at 92% 6%, var(--accent-glow-secondary), transparent 52%);
+  background-attachment: fixed;
 }
 
 .index-page.is-dark,
@@ -21,9 +130,10 @@
 .nodes-page.is-dark,
 .groups-page.is-dark,
 .api-docs-page.is-dark,
-.bot-hub-page.is-dark {
-  --bg-page: #1a1b1f;
-  --bg-card: #23252b;
+.bot-hub-page.is-dark,
+.hosts-page.is-dark {
+  --bg-page: #0b0f17;
+  --bg-card: rgba(17, 24, 39, 0.78);
 }
 
 .index-page.is-dark.is-ultra,
@@ -34,9 +144,10 @@
 .nodes-page.is-dark.is-ultra,
 .groups-page.is-dark.is-ultra,
 .api-docs-page.is-dark.is-ultra,
-.bot-hub-page.is-dark.is-ultra {
-  --bg-page: #000;
-  --bg-card: #101013;
+.bot-hub-page.is-dark.is-ultra,
+.hosts-page.is-dark.is-ultra {
+  --bg-page: #05070a;
+  --bg-card: rgba(12, 16, 24, 0.84);
 }
 
 .index-page .ant-layout,
@@ -54,7 +165,11 @@
 .groups-page .ant-layout,
 .groups-page .ant-layout-content,
 .api-docs-page .ant-layout,
-.api-docs-page .ant-layout-content {
+.api-docs-page .ant-layout-content,
+.bot-hub-page .ant-layout,
+.bot-hub-page .ant-layout-content,
+.hosts-page .ant-layout,
+.hosts-page .ant-layout-content {
   background: transparent;
 }
 
@@ -65,7 +180,9 @@
 .settings-page .content-shell,
 .nodes-page .content-shell,
 .groups-page .content-shell,
-.api-docs-page .content-shell {
+.api-docs-page .content-shell,
+.bot-hub-page .content-shell,
+.hosts-page .content-shell {
   background: transparent;
 }
 
@@ -75,7 +192,8 @@
 .xray-page .content-area,
 .settings-page .content-area,
 .nodes-page .content-area,
-.groups-page .content-area {
+.groups-page .content-area,
+.hosts-page .content-area {
   padding: 24px;
 }
 
@@ -83,7 +201,8 @@
   .clients-page .content-area,
   .inbounds-page .content-area,
   .nodes-page .content-area,
-  .groups-page .content-area {
+  .groups-page .content-area,
+  .hosts-page .content-area {
     padding: 8px;
   }
 }
@@ -92,11 +211,69 @@
   min-height: calc(100vh - 120px);
 }
 
+/* Sleek sticky headers & frosted table headers */
+.ant-layout-header {
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.ant-table-wrapper .ant-table {
+  border-radius: 12px;
+}
+
+.ant-table-wrapper .ant-table-sticky-holder {
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.ant-table-wrapper .ant-table-thead > tr > th,
+.ant-table-wrapper .ant-table-thead > tr > td {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  border-bottom: 1px solid var(--border-subtle);
+  transition: background-color 0.15s ease;
+}
+
+.ant-table-wrapper .ant-table-tbody > tr > td {
+  font-variant-numeric: tabular-nums;
+  transition: background-color 0.15s ease;
+}
+
+.ant-table-wrapper .ant-table-tbody > tr.ant-table-row:hover > td {
+  transition: background-color 0.12s ease;
+}
+
+/* Crisp tabular numbers for metrics & statistics */
+.ant-statistic .ant-statistic-content {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.015em;
+}
+
+.ant-statistic .ant-statistic-title {
+  letter-spacing: 0.02em;
+}
+
 /* Tall action menus (e.g. the inbound/client context menus) must stay inside
    the viewport even when antd flips them upward near the screen edge. */
 .ant-dropdown .ant-dropdown-menu {
   max-height: calc(100vh - 32px);
   overflow-y: auto;
+  padding: 5px;
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.ant-dropdown-menu-item {
+  border-radius: 8px !important;
+  transition:
+    background-color 0.14s ease,
+    color 0.14s ease !important;
 }
 
 .ant-dropdown-menu-item:not(.ant-dropdown-menu-item-disabled):not(
@@ -116,7 +293,7 @@
 .ant-dropdown-menu-item:not(.ant-dropdown-menu-item-disabled):not(
     .ant-dropdown-menu-item-danger
   ):hover {
-  background-color: color-mix(in srgb, var(--ant-color-primary) 14%, transparent) !important;
+  background-color: color-mix(in srgb, var(--ant-color-primary) 13%, transparent) !important;
 }
 
 .ant-dropdown-menu-item-divider {
@@ -124,7 +301,60 @@
 }
 
 body.dark .ant-dropdown-menu-item-divider {
-  background-color: rgba(255, 255, 255, 0.12) !important;
+  background-color: rgba(148, 163, 184, 0.14) !important;
+}
+
+/* Elevated glassmorphic overlays (modals, drawers, popovers, select dropdowns) */
+.ant-modal-mask,
+.ant-drawer-mask {
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.ant-modal .ant-modal-content {
+  border: 1px solid var(--border-subtle);
+}
+
+.ant-drawer .ant-drawer-content {
+  border-left: 1px solid var(--border-subtle);
+}
+
+.ant-select-dropdown,
+.ant-popover .ant-popover-inner {
+  border: 1px solid var(--border-subtle);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+/* Polished button & badge micro-interactions */
+.ant-btn {
+  transition:
+    transform 0.14s cubic-bezier(0.2, 0, 0, 1),
+    box-shadow 0.18s cubic-bezier(0.2, 0, 0, 1),
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.ant-btn:not(:disabled):not(.ant-btn-disabled):not(.ant-btn-link):active {
+  transform: scale(0.985);
+}
+
+.ant-tag {
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease,
+    opacity 0.15s ease;
+}
+
+.ant-segmented {
+  border: 1px solid var(--border-subtle);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ant-btn:not(:disabled):not(.ant-btn-disabled):not(.ant-btn-link):active {
+    transform: none;
+  }
 }
 
 .settings-page .header-row,
@@ -177,7 +407,8 @@ body.dark .ant-dropdown-menu-item-divider {
 .clients-page .summary-card,
 .inbounds-page .summary-card,
 .nodes-page .summary-card,
-.groups-page .summary-card {
+.groups-page .summary-card,
+.hosts-page .summary-card {
   padding: 16px;
 }
 
@@ -185,46 +416,7 @@ body.dark .ant-dropdown-menu-item-divider {
   .clients-page .summary-card,
   .inbounds-page .summary-card,
   .nodes-page .summary-card,
-  .groups-page .summary-card {
-    padding: 8px;
-  }
-}
-
-/* Hosts page shares the standard panel page shell (background, transparent
-   layout, content padding, summary-card padding). */
-.hosts-page {
-  --bg-page: #e6e8ec;
-  --bg-card: #ffffff;
-  min-height: 100vh;
-  background: var(--bg-page);
-}
-
-.hosts-page.is-dark {
-  --bg-page: #1a1b1f;
-  --bg-card: #23252b;
-}
-
-.hosts-page.is-dark.is-ultra {
-  --bg-page: #000;
-  --bg-card: #101013;
-}
-
-.hosts-page .ant-layout,
-.hosts-page .ant-layout-content,
-.hosts-page .content-shell {
-  background: transparent;
-}
-
-.hosts-page .content-area {
-  padding: 24px;
-}
-
-.hosts-page .summary-card {
-  padding: 16px;
-}
-
-@media (max-width: 768px) {
-  .hosts-page .content-area,
+  .groups-page .summary-card,
   .hosts-page .summary-card {
     padding: 8px;
   }
