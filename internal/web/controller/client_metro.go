@@ -15,14 +15,10 @@ func (a *ClientController) getByExternalId(c *gin.Context) {
 		jsonMsg(c, I18nWeb(c, "pages.inbounds.toasts.obtain"), err)
 		return
 	}
-	results := make([]gin.H, 0, len(records))
-	for _, rec := range records {
-		payload, pErr := a.buildClientPayload(rec)
-		if pErr != nil {
-			jsonMsg(c, I18nWeb(c, "get"), pErr)
-			return
-		}
-		results = append(results, payload)
+	results, err := a.clientService.BuildClientPayloads(&a.inboundService, records)
+	if err != nil {
+		jsonMsg(c, I18nWeb(c, "get"), err)
+		return
 	}
 	jsonObj(c, results, nil)
 }
