@@ -104,5 +104,9 @@ func parseBotHubBaseURL(raw string) (string, error) {
 	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
 		return "", errors.New("botHubURL must be a valid http(s) URL")
 	}
+	host := strings.ToLower(u.Hostname())
+	if host != "localhost" && host != "127.0.0.1" && host != "::1" {
+		return "", errors.New("botHubURL must point to a loopback address (127.0.0.1, ::1, or localhost)")
+	}
 	return strings.TrimRight(u.String(), "/"), nil
 }

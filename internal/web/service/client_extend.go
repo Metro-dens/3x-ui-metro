@@ -18,6 +18,7 @@ type ClientExtendRequest struct {
 	AddSeconds       int64   `json:"addSeconds,omitempty" example:"0"`
 	AddGB            float64 `json:"addGB,omitempty" example:"100"`
 	AddBytes         int64   `json:"addBytes,omitempty" example:"0"`
+	Unlimited        bool    `json:"unlimited,omitempty" example:"false"`
 	ResetTraffic     bool    `json:"resetTraffic,omitempty" example:"true"`
 	Enable           *bool   `json:"enable,omitempty" example:"true"`
 	FromNowIfExpired *bool   `json:"fromNowIfExpired,omitempty" example:"true"`
@@ -50,7 +51,7 @@ func (s *ClientService) ExtendByEmail(inboundSvc *InboundService, email string, 
 	if addMs < 0 || addBytes < 0 {
 		return nil, false, errors.New("extension deltas must be non-negative")
 	}
-	if addMs == 0 && addBytes == 0 && !req.ResetTraffic && req.Enable == nil {
+	if addMs == 0 && addBytes == 0 && !req.Unlimited && !req.ResetTraffic && req.Enable == nil {
 		return nil, false, errors.New("at least one extension field is required")
 	}
 
@@ -83,7 +84,9 @@ func (s *ClientService) ExtendByEmail(inboundSvc *InboundService, email string, 
 		}
 	}
 
-	if addBytes > 0 {
+	if req.Unlimited {
+		updated.TotalGB = 0
+	} else if addBytes > 0 {
 		if req.ResetTraffic {
 			updated.TotalGB = addBytes
 		} else {
