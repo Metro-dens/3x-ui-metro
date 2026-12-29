@@ -195,6 +195,17 @@ export default function BotSettingsTab({ onConnectionSaved }: BotSettingsTabProp
           .map((s) => Number(s.trim()))
           .filter((n) => !Number.isNaN(n) && n > 0);
       }
+      if (bot === 'whatsapp') {
+        if (typeof payload.ignored_numbers === 'string') {
+          payload.ignored_numbers = payload.ignored_numbers
+            .split(',')
+            .map((s) => s.replace(/\D+/g, '').trim())
+            .filter(Boolean);
+        }
+        if (payload.owner_inactive_minutes !== undefined) {
+          payload.owner_inactive_minutes = Math.max(1, Number(payload.owner_inactive_minutes) || 5);
+        }
+      }
       const res = await botHubFetch<{ config?: Record<string, unknown> }>(`/bots/${bot}/config`, {
         method: 'PUT',
         body: JSON.stringify({ updates: payload }),
@@ -772,6 +783,96 @@ export default function BotSettingsTab({ onConnectionSaved }: BotSettingsTabProp
                       />
                     </Col>
                   </Row>
+                  <div
+                    style={{
+                      padding: 12,
+                      borderRadius: 10,
+                      border: '1px solid var(--bh-card-border)',
+                      background: 'var(--bh-list-bg)',
+                    }}
+                  >
+                    <Typography.Text strong style={{ display: 'block', marginBottom: 8 }}>
+                      Inactive / Offline Forwarding &amp; Takeover Controls
+                    </Typography.Text>
+                    <Space direction="vertical" style={{ width: '100%' }} size={10}>
+                      <Row gutter={12}>
+                        <Col span={12}>
+                          <Typography.Text type="secondary">
+                            Alert Admin Phone (Offline Forward)
+                          </Typography.Text>
+                          <Input
+                            aria-label="Alert Admin Phone"
+                            placeholder="94777948231"
+                            value={strVal(waCfg, 'alert_admin_number') || '94777948231'}
+                            onChange={(e) =>
+                              setWaCfg({ ...waCfg, alert_admin_number: e.target.value })
+                            }
+                          />
+                        </Col>
+                        <Col span={12}>
+                          <Typography.Text type="secondary">
+                            Owner Inactivity Timeout (Minutes)
+                          </Typography.Text>
+                          <Input
+                            aria-label="Owner Inactivity Timeout"
+                            type="number"
+                            min={1}
+                            max={1440}
+                            value={String(waCfg.owner_inactive_minutes ?? 5)}
+                            onChange={(e) =>
+                              setWaCfg({
+                                ...waCfg,
+                                owner_inactive_minutes: Number(e.target.value) || 5,
+                              })
+                            }
+                          />
+                        </Col>
+                      </Row>
+                      <div>
+                        <Typography.Text type="secondary">
+                          Ignored Numbers (comma-separated — bot stays silent)
+                        </Typography.Text>
+                        <Input
+                          aria-label="WhatsApp Ignored Numbers"
+                          placeholder="94784262187"
+                          value={
+                            Array.isArray(waCfg.ignored_numbers)
+                              ? (waCfg.ignored_numbers as string[]).join(', ')
+                              : strVal(waCfg, 'ignored_numbers')
+                          }
+                          onChange={(e) => setWaCfg({ ...waCfg, ignored_numbers: e.target.value })}
+                        />
+                      </div>
+                      <Space wrap size={16}>
+                        <Space size={6}>
+                          <Switch
+                            size="small"
+                            aria-label="Forward customer messages when inactive or offline"
+                            checked={waCfg.offline_forward_enabled !== false}
+                            onChange={(checked) =>
+                              setWaCfg({ ...waCfg, offline_forward_enabled: checked })
+                            }
+                          />
+                          <Typography.Text style={{ fontSize: 12.5 }}>
+                            Forward customer messages when inactive/offline
+                          </Typography.Text>
+                        </Space>
+                        <Space size={6}>
+                          <Switch
+                            size="small"
+                            aria-label="Require Channel Follow Gate"
+                            checked={Boolean(waCfg.channel_gate_enabled)}
+                            onChange={(checked) =>
+                              setWaCfg({ ...waCfg, channel_gate_enabled: checked })
+                            }
+                          />
+                          <Typography.Text style={{ fontSize: 12.5 }}>
+                            Require Channel Follow Gate
+                          </Typography.Text>
+                        </Space>
+                      </Space>
+                    </Space>
+                  </div>
                   <div>
                     <Typography.Text type="secondary">WhatsApp Follow Channel URL</Typography.Text>
                     <Input

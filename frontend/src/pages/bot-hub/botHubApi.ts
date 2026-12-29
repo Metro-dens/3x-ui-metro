@@ -2,9 +2,27 @@ import { withBasePath } from '@/api/http-init';
 
 const BOT_HUB_PREFIX = '/panel/api/bot-hub';
 
-export interface WaBridgeStatus {
+export interface WaOwnerState {
+  owner_active?: boolean;
+  last_owner_activity_at?: number;
+  inactive_seconds?: number | null;
+  owner_inactive_minutes?: number;
+  owner_presence?: string;
+  bot_mode?: string;
+  offline_forward_enabled?: boolean;
+  alert_admin_number?: string;
+}
+
+export interface WaBridgeStatus extends WaOwnerState {
   connected?: boolean;
   status?: string;
+  paused_count?: number;
+}
+
+export interface WaPausedChatItem {
+  phone: string;
+  paused_at: number;
+  name?: string;
 }
 
 export interface BotServiceStatus {
@@ -18,6 +36,10 @@ export interface BotServiceStatus {
   mode?: 'online' | 'hold' | 'offline' | string;
   hold_message?: string;
   bot_number?: string;
+  alert_admin_number?: string;
+  offline_forward_enabled?: boolean;
+  owner_inactive_minutes?: number;
+  ignored_numbers?: string[];
   wa_bridge?: WaBridgeStatus;
 }
 

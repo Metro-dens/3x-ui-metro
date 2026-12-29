@@ -34,6 +34,8 @@ import {
   StopOutlined,
   TeamOutlined,
   UserAddOutlined,
+  WarningOutlined,
+  WhatsAppOutlined,
 } from '@ant-design/icons';
 
 import {
@@ -46,6 +48,7 @@ import {
   type OrderNotificationsResponse,
   type OrderRecord,
   type OverviewData,
+  type WaPausedChatItem,
 } from './botHubApi';
 
 interface BotOverviewTabProps {
@@ -109,6 +112,9 @@ export default function BotOverviewTab({ onError }: BotOverviewTabProps) {
   const [loading, setLoading] = useState(true);
   const [orderFilter, setOrderFilter] = useState<string>('all');
   const [busyAction, setBusyAction] = useState<string>('');
+  const [pausedChats, setPausedChats] = useState<WaPausedChatItem[]>([]);
+  const [pauseInput, setPauseInput] = useState('');
+  const [pauseBusy, setPauseBusy] = useState('');
 
   const [clients, setClients] = useState<BotClientItem[]>([]);
   const [loadingClients, setLoadingClients] = useState(true);
@@ -231,16 +237,68 @@ export default function BotOverviewTab({ onError }: BotOverviewTabProps) {
     }
   }, [fetchClients]);
 
+  const fetchPausedChats = useCallback(async () => {
+    const res = await botHubFetch<{ paused_chats?: WaPausedChatItem[] }>(
+      '/bots/whatsapp/paused-chats',
+    );
+    return Array.isArray(res.paused_chats) ? res.paused_chats : [];
+  }, []);
+
+  const loadPausedChats = useCallback(async () => {
+    try {
+      setPausedChats(await fetchPausedChats());
+    } catch {
+      // Non-critical if WA bot is stopped
+    }
+  }, [fetchPausedChats]);
+
+  const pauseWaPhone = async () => {
+    const clean = pauseInput.trim();
+    if (!clean) return;
+    setPauseBusy('add');
+    try {
+      await botHubFetch('/bots/whatsapp/paused-chats/pause', {
+        method: 'POST',
+        body: JSON.stringify({ phone: clean }),
+      });
+      setPauseInput('');
+      void message.success(`Paused WhatsApp bot for ${clean}`);
+      await loadPausedChats();
+    } catch (err) {
+      void message.error(err instanceof Error ? err.message : 'Failed to pause chat');
+    } finally {
+      setPauseBusy('');
+    }
+  };
+
+  const resumeWaPhone = async (phone: string) => {
+    setPauseBusy(phone);
+    try {
+      await botHubFetch('/bots/whatsapp/paused-chats/resume', {
+        method: 'POST',
+        body: JSON.stringify({ phone }),
+      });
+      void message.success(`Resumed WhatsApp bot for +${phone}`);
+      await loadPausedChats();
+    } catch (err) {
+      void message.error(err instanceof Error ? err.message : 'Failed to resume chat');
+    } finally {
+      setPauseBusy('');
+    }
+  };
+
   const loadData = useCallback(async () => {
     setLoading(true);
     try {
-      const [{ ov, ordList, notifRes }, clList] = await Promise.all([
+      const [{ ov, ordList, notifRes }, clList, pList] = await Promise.all([
         fetchOverviewAndOrders(),
         fetchClients().catch(() => null),
+        fetchPausedChats().catch(() => null),
       ]);
       setOverview(ov);
       applyPendingSnapshot(ordList, notifRes, false);
       if (clList) setClients(clList);
+      if (pList) setPausedChats(pList);
       onError?.(null);
     } catch (err) {
       onError?.(err instanceof Error ? err.message : 'Failed to load Bot Hub overview');
@@ -248,7 +306,7 @@ export default function BotOverviewTab({ onError }: BotOverviewTabProps) {
       setLoading(false);
       setLoadingClients(false);
     }
-  }, [applyPendingSnapshot, fetchClients, fetchOverviewAndOrders, onError]);
+  }, [applyPendingSnapshot, fetchClients, fetchOverviewAndOrders, fetchPausedChats, onError]);
 
   const loadLogs = useCallback(
     async (bot: 'telegram' | 'whatsapp') => {
@@ -700,20 +758,38 @@ export default function BotOverviewTab({ onError }: BotOverviewTabProps) {
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center',
+                flexWrap: 'wrap',
+                gap: 6,
                 padding: '6px 10px',
                 borderRadius: 8,
                 border: '1px solid rgba(128,128,128,0.25)',
                 fontSize: 12.5,
               }}
             >
-              <span>
-                Baileys Socket:{' '}
-                <Tag color={status.wa_bridge.connected ? 'green' : 'gold'}>
-                  {status.wa_bridge.connected
-                    ? 'Connected'
-                    : status.wa_bridge.status || 'Unreachable'}
+              <Space size={6} wrap>
+                <span>
+                  Baileys Socket:{' '}
+                  <Tag color={status.wa_bridge.connected ? 'green' : 'gold'}>
+                    {status.wa_bridge.connected
+                      ? 'Connected'
+                      : status.wa_bridge.status || 'Unreachable'}
+                  </Tag>
+                </span>
+                <Tag
+                  icon={
+                    status.wa_bridge.owner_active ? (
+                      <CheckCircleOutlined aria-hidden />
+                    ) : (
+                      <WarningOutlined aria-hidden />
+                    )
+                  }
+                  color={status.wa_bridge.owner_active ? 'green' : 'gold'}
+                >
+                  {status.wa_bridge.owner_active
+                    ? 'Owner Active'
+                    : `Inactive → +${status.wa_bridge.alert_admin_number || status.alert_admin_number || '94777948231'}`}
                 </Tag>
-              </span>
+              </Space>
               <Typography.Text type="secondary">+{status.bot_number || '—'}</Typography.Text>
             </div>
           )}
@@ -1076,6 +1152,108 @@ export default function BotOverviewTab({ onError }: BotOverviewTabProps) {
           {renderBotCard('WhatsApp Bot', 'whatsapp', overview?.whatsapp)}
         </Col>
       </Row>
+
+      <Card
+        size="small"
+        title={
+          <Space size={8}>
+            <PauseCircleOutlined style={{ color: '#f59e0b' }} aria-hidden />
+            <span>WhatsApp Takeover / Paused Chats ({pausedChats.length})</span>
+          </Space>
+        }
+        extra={
+          <Space size={6} wrap>
+            <Input
+              size="small"
+              aria-label="Phone number to pause WhatsApp bot"
+              style={{ width: 170 }}
+              placeholder="Pause 077... / 947..."
+              value={pauseInput}
+              onChange={(e) => setPauseInput(e.target.value)}
+              onPressEnter={() => void pauseWaPhone()}
+            />
+            <Button
+              size="small"
+              icon={<PauseCircleOutlined aria-hidden />}
+              loading={pauseBusy === 'add'}
+              onClick={() => void pauseWaPhone()}
+            >
+              Pause
+            </Button>
+            <Button
+              size="small"
+              aria-label="Refresh paused chats"
+              icon={<ReloadOutlined aria-hidden />}
+              onClick={() => void loadPausedChats()}
+            />
+          </Space>
+        }
+      >
+        <Typography.Text
+          type="secondary"
+          style={{ display: 'block', fontSize: 12, marginBottom: 10 }}
+        >
+          Chats where you replied manually stay silent until the customer types{' '}
+          <Typography.Text code>/start</Typography.Text> or you click Resume Bot here.
+        </Typography.Text>
+        <Table<WaPausedChatItem>
+          rowKey="phone"
+          size="small"
+          pagination={{ pageSize: 6, hideOnSinglePage: true }}
+          dataSource={pausedChats}
+          locale={{ emptyText: 'No paused WhatsApp chats right now.' }}
+          columns={[
+            {
+              title: 'Customer',
+              key: 'phone',
+              render: (_, r) => (
+                <div>
+                  <Typography.Text strong>{r.name || `+${r.phone}`}</Typography.Text>
+                  <div>
+                    <Typography.Text type="secondary" style={{ fontSize: 11.5 }}>
+                      +{r.phone}
+                    </Typography.Text>
+                  </div>
+                </div>
+              ),
+            },
+            {
+              title: 'Paused At',
+              dataIndex: 'paused_at',
+              key: 'paused_at',
+              width: 170,
+              render: (v: number) => formatHubTime(v),
+            },
+            {
+              title: 'Actions',
+              key: 'actions',
+              width: 220,
+              render: (_, r) => (
+                <Space size={6}>
+                  <Button
+                    size="small"
+                    icon={<WhatsAppOutlined style={{ color: '#22c55e' }} aria-hidden />}
+                    href={`https://wa.me/${r.phone}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    WhatsApp
+                  </Button>
+                  <Button
+                    size="small"
+                    type="primary"
+                    icon={<PlayCircleOutlined aria-hidden />}
+                    loading={pauseBusy === r.phone}
+                    onClick={() => void resumeWaPhone(r.phone)}
+                  >
+                    Resume Bot
+                  </Button>
+                </Space>
+              ),
+            },
+          ]}
+        />
+      </Card>
 
       <Row gutter={[16, 16]}>
         <Col xs={24} xl={11}>
